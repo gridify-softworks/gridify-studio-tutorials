@@ -378,7 +378,7 @@ export class Backend {
 
 ## How it fits together
 
-- **`serialize: 'callback'` saves a reference, not the HTML.** The tab is saved with `callback` (the key and the parameters) and its `placeholder`. `content` is never saved: the HTML that came is only in the page. On a load the engine finds the key in `GrdContentRegistry` and calls the callback with the saved `params`.
+- **`serialize: 'callback'` saves a reference, not the HTML.** The tab is saved with `callback` (the key and the parameters) and its `placeholder`. `content` is never saved: the HTML that came is only in the page. When the page loads the saved layout, the engine finds the key in `GrdContentRegistry` and calls the callback with the saved `params`.
 - **The registry knows functions by their keys.** A function cannot go into JSON, its key can. So every key that can be in a saved layout is registered when the application starts (the constructor of `App` is a good place), before the engine shows the tabs of the saved layout. A key that is not registered gives the error box, _Failed to load content: Callback "report" is not registered in GrdContentRegistry._
 - **The parameters are JSON.** They are saved with the layout, so they are what `JSON.stringify` keeps: numbers, strings, arrays, plain objects. Keep them small (an id, not the data) and fetch the rest in the callback.
 - **A tab loads when it is shown.** After a reload only the tab that is shown calls its callback. The others call it when they are shown the first time (step 3: report 1 waited for its click). Ten saved reports are one request at the start, not ten.
@@ -409,11 +409,10 @@ The quick way: `npm run tutorial:eject 115 path/to/new-folder` in the root of th
 
    Accept the defaults for any other question.
 
-2. Install the library. While Gridify is not on npm, the library is the package `dist/studio-community` of the repository, packed into a file (see step 2 of 010, also about the `.npmrc`):
+2. Install the library from npm (see step 2 of 010, also about the `.npmrc`):
 
    ```
-   npm pack path/to/gridify/dist/studio-community
-   npm i ./gridify-studio-0.0.0.tgz
+   npm install @gridify/studio
    ```
 
 3. In `angular.json`, raise the `initial` budget of the production build (`maximumWarning: 1MB`, `maximumError: 2MB`; the starter budget of 500 kB is too small for the library).

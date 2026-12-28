@@ -274,8 +274,8 @@ export class App {
     return {
       functions: {
         // Only a function that is registered runs: a call in the file (`tr('Home')`) is looked up here by its name.
-        // `tr` is a translation of the library (as `t`, `tx` and `tk`): without it the loader would translate with
-        // GRD_I18N. This ribbon has texts of its own, so its translator wins.
+        // `tr` is the translator of this application: the library translates by itself only tx('…') and tkx('…'),
+        // and this ribbon has texts of its own.
         tr: translator(language),
         's.field': (name: string, fallback: unknown) => s.field(name, fallback),
         's.flag': (name: string, fallback: boolean) => s.flag(name, fallback),

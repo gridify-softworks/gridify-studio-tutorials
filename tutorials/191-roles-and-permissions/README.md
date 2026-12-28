@@ -107,7 +107,7 @@ protected readonly questions = computed<Question[]>(() => [
 - **`auth.hasRole('admin')`** asks for a role.
 - **`auth.permissions()`** is the list of all the permissions of the user (the page shows it).
 
-They read the session, a signal, so in a `computed` or a template the answers follow every sign-in by themselves: sign in as somebody else, and the table changes.
+They read the session, a signal, so in a `computed` or a template the answers follow every sign-in by themselves: sign in as somebody else, and the table changes. When a session ends (the computer slept for an hour, for example), they still answer for its user, whom `GrdAuth` keeps (see 193): the links stay, and the guard asks for a new sign-in. That is why the pages ask `auth.isAuthenticated()` too, when they say who is signed in.
 
 ### Step 3: show only what the user may use
 
@@ -396,7 +396,7 @@ import { GrdAppHeader, GrdAuth, GrdButton, GrdCan, grdUserName } from '@gridify/
   template: `
     <grd-app-header productName="Orders" subtitle="Tutorial 191" preferences="theme density">
       <div grdAppHeaderEnd class="who">
-        @if (auth.user()) {
+        @if (auth.isAuthenticated()) {
           <span>{{ who() }}</span>
           <grd-button label="Sign out" (pressed)="signOut()" />
         } @else {
@@ -500,7 +500,7 @@ interface Question {
   imports: [RouterLink],
   template: `
     <h1>Roles and permissions</h1>
-    @if (auth.user(); as user) {
+    @if (auth.isAuthenticated() && auth.user(); as user) {
       <p>
         Your roles: <code>{{ user.roles.join(', ') }}</code>
       </p>
@@ -893,7 +893,7 @@ interface QuickUser {
   selector: 'app-sign-in',
   imports: [GrdButton, GrdLogin],
   template: `
-    @if (auth.user(); as user) {
+    @if (auth.isAuthenticated() && auth.user(); as user) {
       <p class="note">You are signed in as {{ nameOf(user) }}. Sign in as somebody else:</p>
     } @else {
       <grd-login

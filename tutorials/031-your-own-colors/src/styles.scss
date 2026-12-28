@@ -1,0 +1,140 @@
+/* The themes, the density of the controls and the text styles of Gridify. */
+@use '@gridify/studio/styles';
+
+/* Our colors: the teal of Teal Bay instead of the accent of the theme, in every theme, while
+   <html> has the class our-colors. IDE Light keeps its colors on :root, every other theme on
+   the body (body.grd-theme-cappuccino), so the rule sets them in both places. light-dark()
+   takes the first color in a light theme and the second in a dark one. */
+:root.our-colors,
+:root.our-colors body {
+  --grd-accent: light-dark(#0f766e, #2dd4bf);
+  --grd-accent-contrast: light-dark(#ffffff, #042f2e);
+  --grd-accent-glow: light-dark(rgb(15 118 110 / 18%), rgb(45 212 191 / 28%));
+  --grd-link-color: light-dark(#0f5550, #5eead4);
+}
+
+/* A variable of one component: a line in our color under the header. */
+:root.our-colors grd-app-header {
+  --grd-app-header-border: 3px solid var(--grd-accent);
+}
+
+/* Without a docking engine nothing paints the page: the body takes the background and the text color of the theme. */
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: var(--grd-font-main);
+  background: var(--grd-bg-main);
+  color: var(--grd-text-main);
+}
+
+/* The page under the header: it scrolls, the header stays. */
+app-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+main {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 16px 24px;
+}
+.page {
+  display: grid;
+  gap: 16px;
+  max-width: 64em;
+  margin: 0 auto;
+}
+.page > p {
+  margin: 0;
+  max-width: 75ch;
+  line-height: 1.45;
+}
+
+/* Two columns of boxes side by side while there is room for them, one under another on a narrow screen. */
+.boxes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22em), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.column {
+  display: grid;
+  gap: 16px;
+}
+
+/* A row of buttons, a row of badges, a line of text in a box. */
+.actions,
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.badges {
+  margin-top: 10px;
+}
+.note {
+  margin: 0;
+}
+
+/* The swatches: each is drawn with a variable of the theme, as it is now. */
+.swatches {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.swatches li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.swatches code {
+  font-family: var(--grd-font-mono);
+}
+.swatch {
+  display: inline-grid;
+  place-items: center;
+  width: 3.5em;
+  height: 1.8em;
+  border: 1px solid var(--grd-border-color);
+  border-radius: 4px;
+  background: var(--grd-bg-panel);
+  font-weight: 600;
+}
+.swatch.accent,
+.swatch.contrast {
+  background: var(--grd-accent);
+  color: var(--grd-accent-contrast);
+}
+.swatch.glow {
+  box-shadow: 0 0 0 4px var(--grd-accent-glow);
+}
+.swatch.link {
+  color: var(--grd-link-color, var(--grd-accent));
+}
+
+/* An element of the application, drawn with the variables of the theme: the size of the text of
+   the controls (it follows the density), the surface of a panel, its frame and its text. */
+.tile {
+  padding: 12px 16px;
+  border: 1px solid var(--grd-border-color);
+  border-inline-start: 4px solid var(--grd-accent);
+  border-radius: 6px;
+  background: var(--grd-bg-panel);
+  color: var(--grd-text-main);
+  font-size: var(--grd-font-size, 13px);
+}
+.tile h2 {
+  margin: 0 0 6px;
+  font-size: 1.15em;
+  /* the accent as the color of a text: the link color, which every theme makes readable */
+  color: var(--grd-link-color, var(--grd-accent));
+}
+.tile p {
+  margin: 0;
+  line-height: 1.45;
+}

@@ -155,10 +155,9 @@ export class TablePage {
     },
   ];
 
-  /** The rows; `tkx` gives the grid the texts of the library (the empty table, the filters). */
+  /** The rows; the grid knows a row by its code. */
   protected readonly source = new GrdGridArrayDataSource<Country>(COUNTRIES, {
     getRowId: (row) => row.code,
-    i18n: { text: tkx },
   });
 }
 ```
@@ -307,8 +306,7 @@ The quick way: `npm run tutorial:eject 050 path/to/new-folder` in the root of th
 2. Install the library as in 010 (step 2 there, also about the `.npmrc`):
 
    ```
-   npm pack path/to/gridify/dist/studio-community
-   npm i ./gridify-studio-0.0.0.tgz
+   npm install @gridify/studio
    ```
 
 3. Write `src/styles.scss` as above: the styles of the library, the full height of the page, the font, and the background and the color of the theme.

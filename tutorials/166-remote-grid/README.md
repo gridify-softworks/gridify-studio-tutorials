@@ -59,7 +59,7 @@ With a real API the method is one `fetch(url, { signal: params.signal })`: the s
 
 ### Step 2: the source
 
-`GrdGridRemoteDataSource` takes the function that gets a page, the id of a row, the size of a page, a function for the totals (167; none here), and options:
+`GrdGridRemoteDataSource` takes the place of the array source of 161 and of its array, `people`. It takes the function that gets a page, the id of a row, the size of a page, a function for the totals (167; none here), and options:
 
 ```ts
 protected readonly source = new GrdGridRemoteDataSource<Person>(

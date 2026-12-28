@@ -4,7 +4,6 @@ import {
   GrdButton,
   GrdGrid,
   GrdGridArrayDataSource,
-  tkx,
   type GrdGridColumnDef,
   type GrdGridColumnState,
 } from '@gridify/studio';
@@ -111,9 +110,11 @@ export class App {
     { field: 'active', header: 'Active', type: 'boolean', sortable: true },
   ];
 
-  protected readonly source = new GrdGridArrayDataSource<Person>(makePeople(500), {
+  /** 500 made-up people, the rows of the source. */
+  private readonly people = makePeople(500);
+
+  protected readonly source = new GrdGridArrayDataSource<Person>(this.people, {
     getRowId: (person) => person.id,
-    i18n: { text: tkx },
   });
 
   /** The columns of the last visit: the grid takes them when it starts. */

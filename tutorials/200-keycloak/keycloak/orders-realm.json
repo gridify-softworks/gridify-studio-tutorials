@@ -1,0 +1,84 @@
+{
+  "realm": "orders",
+  "displayName": "Orders",
+  "enabled": true,
+  "roles": {
+    "realm": [
+      { "name": "editor", "description": "May change the orders." },
+      { "name": "viewer", "description": "May see the orders." }
+    ]
+  },
+  "users": [
+    {
+      "username": "eva",
+      "enabled": true,
+      "firstName": "Eva",
+      "lastName": "Müller",
+      "email": "eva@example.com",
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "gridify", "temporary": false }],
+      "realmRoles": ["editor"]
+    },
+    {
+      "username": "jan",
+      "enabled": true,
+      "firstName": "Jan",
+      "lastName": "Novák",
+      "email": "jan@example.com",
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "gridify", "temporary": false }],
+      "realmRoles": ["viewer"]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "orders-app",
+      "name": "Orders",
+      "description": "The application of tutorial 200.",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "fullScopeAllowed": false,
+      "redirectUris": [
+        "http://localhost:30200/auth/callback",
+        "http://localhost:4200/auth/callback"
+      ],
+      "webOrigins": ["http://localhost:30200", "http://localhost:4200"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:30200/##http://localhost:4200/"
+      },
+      "protocolMappers": [
+        {
+          "name": "realm roles in the ID token",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "id.token.claim": "true",
+            "access.token.claim": "false",
+            "userinfo.token.claim": "false",
+            "introspection.token.claim": "false"
+          }
+        },
+        {
+          "name": "the server of the orders in the access token",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "orders-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "scopeMappings": [{ "client": "orders-app", "roles": ["editor", "viewer"] }]
+}

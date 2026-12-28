@@ -16,7 +16,7 @@ const profiles = new Map<string, GrdProfile>();
 /** The other places where each user is signed in, by the id of the user. */
 const places = new Map<string, GrdProfileSession[]>();
 
-/** The largest photo this server takes. (The page itself turns back a file over 2 MB.) */
+/** The largest photo this server takes. */
 const PHOTO_MAX = 1024 * 1024;
 
 /** A pause as long as a request to a server takes. */
@@ -70,11 +70,15 @@ export class ProfileStore implements GrdProfileStore {
     return grdProfileOk(profile);
   }
 
+  /** The largest photo, for the window: it writes "Up to 1 MB" and turns back a larger one itself. */
+  readonly avatarMaxSize = PHOTO_MAX;
+
   /** POST /api/profile/photo: keeps a photo and answers with its address. */
   async uploadAvatar(file: File): Promise<GrdProfileResult<string>> {
     await serverPause();
     // Only somebody who is signed in may (whoAsks throws for nobody).
     this.whoAsks();
+    // The window has checked the type and the size already; a server checks them again.
     if (!file.type.startsWith('image/')) return { status: 'error', code: 'file-type' };
     if (file.size > PHOTO_MAX) return { status: 'error', code: 'file-size' };
     // A real server keeps the file and answers with its URL; here the photo is a `data:` URL.

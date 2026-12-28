@@ -8,7 +8,7 @@ This tutorial shows how to let users sign in before they may open a page, with t
 - show who is signed in and sign out (`GrdAuth.user()`, `signOut()`), also when another window of the browser signs out;
 - stay signed in after F5.
 
-It is the first tutorial of the series about signing in (190–197). The next one starts from this application and adds what a user may do (191). The others are applications of their own, each about one thing: the steps of a sign-in such as a one-time code (192), a session that ends during work (193), the user menu with the profile (194), a session that a server of your own keeps (195), a sign-in form against that server (196), and pages of your own in the profile (197).
+It is the first tutorial of the series about signing in (190–200). The next one starts from this application and adds what a user may do (191), 199 signs in at an identity provider instead of the pretend server, and 200 at Keycloak, a real identity provider. The others are applications of their own, each about one thing: the steps of a sign-in such as a one-time code (192), a session that ends during work (193), the user menu with the profile (194), a session that a server of your own keeps (195), a sign-in form against that server (196), pages of your own in the profile (197), and a sign-up form whose fields the server checks (198).
 
 ```
 npm run tutorial 190
@@ -24,7 +24,7 @@ Signing in has a few words of its own. They are short, and the rest of the serie
 
 - **The server** decides who may sign in. It checks the name and the password and remembers who is signed in. A real application has its own backend for that; this tutorial has a pretend one (`GrdDemoAuth`).
 - **A provider** is one way to sign in: a name and a password, a company directory, a button that goes to Microsoft or Google. The application gives `GrdAuth` a list of providers, and the sign-in screen draws a form (or a button) for each of them.
-- **The session** is "who is signed in now". `GrdAuth` holds it as signals: `user()` is the user or `null`, `isAuthenticated()` says whether somebody is signed in. A signal in a template or a `computed` follows every change by itself.
+- **The session** is "who is signed in now". `GrdAuth` holds it as signals: `user()` is the user or `null`, `isAuthenticated()` says whether somebody is signed in (a session that has ended keeps its user, so the two are not the same). A signal in a template or a `computed` follows every change by itself.
 - **The silent sign-in** happens when the application starts: `GrdAuth` asks the server whether somebody is still signed in from the last visit. So F5 does not sign you out.
 - **A guard** stands in front of a page (a route of the Angular router) and decides whether it opens.
 
@@ -139,7 +139,7 @@ import { GrdAuth, GrdLogin, grdUserName } from '@gridify/studio';
   selector: 'app-sign-in',
   imports: [GrdLogin, RouterLink],
   template: `
-    @if (auth.user(); as user) {
+    @if (auth.isAuthenticated() && auth.user(); as user) {
       <!-- Somebody is signed in already: no form, only a way on. -->
       <p class="done">You are signed in as {{ nameOf(user) }}.</p>
       <p class="done">Go to the <a routerLink="/orders">orders</a>.</p>
@@ -194,7 +194,7 @@ export class SignInPage {
 - **`<grd-login>`** is the whole screen: it draws a form for every provider (here one, with **Username** and **Password**), sends what was typed to `GrdAuth`, shows the wait while the server answers, and the errors (a wrong password: _The name or the password is not correct._). It never says whether the name exists: a wrong name and a wrong password are the same text, so nobody can find out the names of the accounts.
 - **`(signedIn)`** comes once the server has let the user in. The page then goes on to the address the guard remembered: **`takeReturnUrl('/orders')`** gives it once and forgets it, and gives `/orders` when nothing was remembered (the page was opened by the link in the header).
 - **The address to return to is never trusted** as it is: it comes from the address bar, so anybody could put another one there. `GrdAuth` keeps only a path of this site (`/orders`), never `https://evil.example`.
-- **Somebody who is signed in already** gets no form, only a link on.
+- **Somebody who is signed in already** gets no form, only a link on. The page asks `auth.isAuthenticated()` too, not only `auth.user()`: when a session ends (the computer slept for an hour, for example), `GrdAuth` still knows its user, and this user needs the form.
 - The CSS makes the screen fill the place of the page under the header (`--grd-login-min-height: 100%`); without it, the screen fills the whole window, which is right for an application whose sign-in page has no header.
 
 ### Step 5: who is signed in, and Sign out
@@ -204,7 +204,7 @@ The header of `src/app/app.ts` shows who is signed in, with a button that signs 
 <!-- prettier-ignore -->
 ```html
 <div grdAppHeaderEnd class="who">
-  @if (auth.user(); as user) {
+  @if (auth.isAuthenticated() && auth.user(); as user) {
     <span>Signed in as {{ nameOf(user) }}</span>
     <grd-button label="Sign out" (pressed)="signOut()" />
   } @else {
@@ -213,7 +213,7 @@ The header of `src/app/app.ts` shows who is signed in, with a button that signs 
 </div>
 ```
 
-`auth.user()` is a signal, so the header changes by itself when somebody signs in or out. `grdUserName(user)` is the name to show: the display name (`Eva Müller`), else the sign-in name (`eva`).
+`auth.isAuthenticated()` and `auth.user()` are signals, so the header changes by itself when somebody signs in or out, and when the session ends: then nobody is signed in, although `user()` still has the user (tutorial 193 uses that to ask the same user for the password again). `grdUserName(user)` is the name to show: the display name (`Eva Müller`), else the sign-in name (`eva`).
 
 Signing out is one call:
 
@@ -283,9 +283,12 @@ import { GrdAppHeader, GrdAuth, GrdButton, grdUserName } from '@gridify/studio';
   imports: [GrdAppHeader, GrdButton, RouterLink, RouterLinkActive, RouterOutlet],
   template: `
     <grd-app-header productName="Orders" subtitle="Tutorial 190" preferences="theme density">
-      <!-- Who is signed in. auth.user() is a signal: this part follows every sign-in and sign-out. -->
+      <!--
+        Who is signed in. Both are signals, so this part follows every sign-in and sign-out.
+        isAuthenticated() is asked too: a session that has ended (see 193) keeps its user.
+      -->
       <div grdAppHeaderEnd class="who">
-        @if (auth.user(); as user) {
+        @if (auth.isAuthenticated() && auth.user(); as user) {
           <span>Signed in as {{ nameOf(user) }}</span>
           <grd-button label="Sign out" (pressed)="signOut()" />
         } @else {

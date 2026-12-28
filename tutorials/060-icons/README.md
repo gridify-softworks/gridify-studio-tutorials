@@ -166,8 +166,10 @@ and the last section puts icons into a line of text:
 `src/styles.scss`:
 
 ```scss
+/* The themes, the density of the controls and the text styles of Gridify. (The stylesheet of PrimeIcons is in angular.json, before this one.) */
 @use '@gridify/studio/styles';
 
+/* Without a docking engine nothing paints the page: the body takes the background and the text color of the theme. */
 html,
 body {
   height: 100%;
@@ -182,7 +184,7 @@ body {
 
 Everywhere the library takes an icon (`icon` of a button, a toast, a tab, a menu item, the directive `[grdIcon]`) the value is a string, and the library tells the kind by its shape:
 
-- **a name of the registry** (`grd:document`, `app:rocket`): the SVG registered under that name is drawn;
+- **a name of the registry** (`grd:document`, `app:rocket`): the SVG registered under that name is drawn; a name that is not registered (`app:rokcet`, a typo) draws nothing;
 - **a font icon** (`grdClassIcon('pi pi-heart')`, which is the text `cls:pi pi-heart`): an `<i class="pi pi-heart">` is drawn in the middle of the icon box, as big as the box, and the CSS of the font draws the glyph;
 - **anything else** (`🚀`, `★`): it is written as text.
 
@@ -205,7 +207,7 @@ The star is `public/icons/star.svg`. `ng serve` and `ng build` serve the folder 
 
 A file exported from a drawing program often starts with `<?xml …?>` or a comment; the registry wants the text to start with `<svg`, so `loadStar` cuts off what stands before it. An SVG that is not yours is not checked by the library (icons are application code, they are not sanitized): load only files you trust.
 
-Any other text is written as it is: an emoji, a symbol, a letter. An emoji has colors of its own; a character takes the color of the text. A text of two or more plain letters that is not a name (`app:rokcet`, a typo) is written too, so you see it at once, and in development the console warns about it once.
+Any other text is written as it is: an emoji, a symbol, a letter. An emoji has colors of its own; a character takes the color of the text. A name with a prefix that is not in the registry (`app:rokcet`, a typo) is no text: nothing is drawn, so its letters do not run over the label beside the icon, and in development the console says once which name it did not find.
 
 ### 4. PrimeIcons and other icon fonts
 
@@ -294,11 +296,10 @@ The quick way: `npm run tutorial:eject 060 path/to/new-folder` in the root of th
 
    Accept the defaults for any other question.
 
-2. Install the library and PrimeIcons. While Gridify is not on npm, the library is the package `dist/studio-community` of the repository, packed into a file (see step 2 of 010, also about the `.npmrc`):
+2. Install the library and PrimeIcons from npm (see step 2 of 010, also about the `.npmrc`):
 
    ```
-   npm pack path/to/gridify/dist/studio-community
-   npm i ./gridify-studio-0.0.0.tgz primeicons
+   npm install @gridify/studio primeicons
    ```
 
 3. In `angular.json`, put the stylesheet of PrimeIcons before your own one, and raise the `initial` budget of the production build (`maximumWarning: 1MB`, `maximumError: 2MB`; the starter budget of 500 kB is too small for the library):

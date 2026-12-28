@@ -8,7 +8,7 @@ import { GrdAppHeader, GrdAuth, GrdButton, GrdCan, grdUserName } from '@gridify/
   template: `
     <grd-app-header productName="Orders" subtitle="Tutorial 191" preferences="theme density">
       <div grdAppHeaderEnd class="who">
-        @if (auth.user()) {
+        @if (auth.isAuthenticated()) {
           <span>{{ who() }}</span>
           <grd-button label="Sign out" (pressed)="signOut()" />
         } @else {

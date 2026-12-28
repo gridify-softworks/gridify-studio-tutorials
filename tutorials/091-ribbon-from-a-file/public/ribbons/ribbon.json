@@ -1,5 +1,5 @@
 {
-  "functions": ["s.field:2", "s.flag:2"],
+  "functions": ["tr", "s.field:2", "s.flag:2"],
   "options": {
     "defaultRows": 3,
     "uniformRows": false,

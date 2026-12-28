@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import {
   GrdChip,
   GrdColorPicker,
+  GrdFileUpload,
   GrdGroupBox,
   GrdInput,
   GrdLabel,
@@ -13,7 +14,16 @@ import { ProductStore, SHOPS, SIZES } from './product';
 /** A document: the form of the product. Every control writes into a signal of the ProductStore. */
 @Component({
   selector: 'app-product-form',
-  imports: [GrdChip, GrdColorPicker, GrdGroupBox, GrdInput, GrdLabel, GrdTags, GrdTransferList],
+  imports: [
+    GrdChip,
+    GrdColorPicker,
+    GrdFileUpload,
+    GrdGroupBox,
+    GrdInput,
+    GrdLabel,
+    GrdTags,
+    GrdTransferList,
+  ],
   template: `
     <grd-group-box heading="The product">
       <grd-input label="Name" [(value)]="product.name" required />
@@ -41,6 +51,18 @@ import { ProductStore, SHOPS, SIZES } from './product';
 
       <!-- A color: the value is a hex text (#c2410c). Without opacity, as a label is printed. -->
       <grd-color-picker label="Color of the label" [alpha]="false" [(value)]="product.color" />
+    </grd-group-box>
+
+    <grd-group-box heading="Pictures">
+      <!-- Files: a click or a drop chooses them. The value is a list of File objects; nothing is sent. -->
+      <grd-file-upload
+        label="Add pictures"
+        multiple
+        accept="image/*"
+        maxSize="2MB"
+        [maxFiles]="4"
+        [(files)]="product.photos"
+      />
     </grd-group-box>
 
     <grd-group-box heading="Where it is sold">

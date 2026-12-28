@@ -23,7 +23,7 @@ Both files are in `public/ribbons`, so the application gets them from its own ad
 
 ```json
 {
-  "functions": ["s.field:2", "s.flag:2"],
+  "functions": ["tr", "s.field:2", "s.flag:2"],
   "options": {
     "defaultRows": 3,
     "colWidth": 24,
@@ -128,7 +128,7 @@ return {
 };
 ```
 
-`tr` is one of the translations of the library (`t`, `tr`, `tx` and `tk`): a file may call them without the application registering anything, and the loader translates with `GRD_I18N`. This ribbon has texts of its own (`src/app/texts.ts`), so it registers its translator as `tr`, and that one wins. `tr('Home')` is a call, and its result is a text: the label is that text from then on. So a new language needs the file loaded again, which the application does when the language changes. A property that has to change while the application runs is bound to a signal instead (`{ "$bind": "title" }`), or the function returns a signal: `s.field('fontSize', 11)` returns a writable signal that the application keeps, the first time with the value the file gives. The ribbon reads it, and a spinner that the user changes writes into it:
+`tr` is the translator of this application: the file lists it in `functions`, and the application registers it. The library has two translations of its own, `tx` (an English text) and `tkx` (a key), the same as in code: a file may call them without the application registering anything, and the loader translates with `GRD_I18N` (the tutorials about languages show it, from 130 on). This ribbon has texts of its own (`src/app/texts.ts`), so it calls its own translator, `tr`. `tr('Home')` is a call, and its result is a text: the label is that text from then on. So a new language needs the file loaded again, which the application does when the language changes. A property that has to change while the application runs is bound to a signal instead (`{ "$bind": "title" }`), or the function returns a signal: `s.field('fontSize', 11)` returns a writable signal that the application keeps, the first time with the value the file gives. The ribbon reads it, and a spinner that the user changes writes into it:
 
 ```ts
 field<T>(name: string, fallback: T): WritableSignal<T> {
@@ -164,6 +164,19 @@ return {
 ```
 
 The binding by `id` is laid over what the file says, so it wins. The id of an item is the handle of the application: it has to be unique in the whole ribbon.
+
+### The second parameter of grdLoadRibbon
+
+The second parameter of `grdLoadRibbon` does a different job for each of the two files:
+
+| The file                               | What it says about the application                                                                | What the application gives                                                                                                                              |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| the file of the editor (`ribbon.json`) | where every function and every signal goes: the `disabled` of Cut is `{ "$bind": "noSelection" }` | `functions` and `signals`, under the names that the file uses; the application does not need to know a single item                                      |
+| a plain list of tabs (`tabs.json`)     | nothing                                                                                           | `items`, `tabs` and `sections`: the application says itself what goes where, by the `id` of an item, of a tab or of a section (`<tab id>/<section id>`) |
+
+Both can stand in the same object, and a binding by `id` wins over what the file says. When a file needs nothing from the application, because its texts are plain or it calls only `tx` and `tkx` (the translations of the library), the second parameter can be left out: `grdLoadRibbon(definition)`. The ribbon then follows nothing of the application, and its controls only send their actions.
+
+The loader never finds a signal by itself. A JSON file holds only names, and a name that the application did not register is a problem, as the next section shows.
 
 ### What the loader says
 

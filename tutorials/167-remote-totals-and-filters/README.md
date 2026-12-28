@@ -55,7 +55,7 @@ async fetchValues(params: GrdGridRemoteFilterOptionsParams): Promise<GrdGridFilt
   this.valuesRequests.update((count) => count + 1);
   await this.wait(params.signal);
   const values = this.select(params.filters, []).map((p) => p[params.field as keyof Person]);
-  return grdGridDistinctOptions(values, { text: tkx });
+  return grdGridDistinctOptions(values);
 }
 ```
 
@@ -323,7 +323,6 @@ import {
   grdGridCompareRows,
   grdGridCompileFilter,
   grdGridDistinctOptions,
-  tkx,
   type GrdGridAggregateValues,
   type GrdGridFilter,
   type GrdGridFilterOption,
@@ -401,7 +400,7 @@ export class PeopleServer {
     this.valuesRequests.update((count) => count + 1);
     await this.wait(params.signal);
     const values = this.select(params.filters, []).map((p) => p[params.field as keyof Person]);
-    return grdGridDistinctOptions(values, { text: tkx });
+    return grdGridDistinctOptions(values);
   }
 
   /** The work of the database: WHERE (the filters) and ORDER BY (the sorting). */

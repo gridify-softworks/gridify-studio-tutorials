@@ -144,14 +144,11 @@ The quick way: `npm run tutorial:eject 010 path/to/new-folder` in the root of th
 
    Accept the defaults for any other question.
 
-2. Install the library. While Gridify is not on npm, its package is made in the repository: `npm run build:studio:community` there builds it into `dist/studio-community`. Pack it into a file here and install the file:
+2. Install the library from npm. It is one package, `@gridify/studio`, and npm adds it to the dependencies of the project, next to Angular:
 
    ```
-   npm pack path/to/gridify/dist/studio-community
-   npm i ./gridify-studio-0.0.0.tgz
+   npm install @gridify/studio
    ```
-
-   `npm pack` names the file after the version of the library (now 0.0.0). Install the file, not the folder: npm would only link the folder, and the library would then take Angular from the repository instead of from the application.
 
    If npm stops with `Cannot read properties of null (reading 'edgesOut')`, add a file `.npmrc` next to `package.json` with the line `legacy-peer-deps=true` and run the command again. That is an error of npm 10.9 (the npm of Node 22.14) while it looks at the optional peer dependencies of `@angular/build`; `npm run tutorial:eject` writes the same `.npmrc` into the projects it makes.
 

@@ -318,7 +318,7 @@ export class MessageBoxes {
 ```
 
 - **There is no tag.** `inject(GrdMessageBox)` and a call are all: the service makes the window and takes it away again. `info`, `warning`, `error` and `question` give a reference to the box (`GrdMessageBoxRef`), `confirm` gives a `Promise<boolean>`.
-- **The answer is a promise.** `ref.closed` settles with the `id` of the button that closed the box: `'ok'`, `'yes'`, `'no'`, `'cancel'`, `'retry'`, or the id of a button of your own. Esc, the cross and a click on the backdrop answer with the button that cancels (`'cancel'` of Yes/No/Cancel, `'abort'` of the own buttons here). `confirm` turns it into `true` for the button that agrees and `false` for everything else.
+- **The answer is a promise.** `ref.closed` settles with the `id` of the button that closed the box: `'ok'`, `'yes'`, `'no'`, `'cancel'`, `'retry'`, or the id of a button of your own. Esc and the cross answer with the button that cancels (`'cancel'` of Yes/No/Cancel, `'abort'` of the own buttons here), and so does a click on the backdrop of a box with `closeOnBackdrop: true`. `confirm` turns it into `true` for the button that agrees and `false` for everything else.
 - **The kind** gives the icon, the title (when there is no `title`) and the role: `info` is a `dialog`, the others are an `alertdialog`, which a screen reader announces at once.
 - **An error** takes anything: a text, an `Error`, whatever was caught. `error(caught, { details: true })` shows its message, and its name, message and stack under **Details**, which the user can open, select and copy. Here it is a real `SyntaxError` of `JSON.parse`.
 - **The buttons**: `buttons` is one of the sets `'ok'`, `'okCancel'`, `'yesNo'`, `'yesNoCancel'` and `'retryCancel'`, or your own list. A button of your own has an `id` (the answer), a `label`, and may have a `variant` (`primary`, `danger`, …), an `icon`, `default: true` (Enter presses it and it has the focus when the box opens) and `cancel: true` (Esc, the cross and the backdrop answer with it).
@@ -594,11 +594,10 @@ The quick way: `npm run tutorial:eject 070 path/to/new-folder` in the root of th
 
    Accept the defaults for any other question.
 
-2. Install the library. While Gridify is not on npm, the library is the package `dist/studio-community` of the repository, packed into a file (see step 2 of 010, also about the `.npmrc`):
+2. Install the library from npm (see step 2 of 010, also about the `.npmrc`):
 
    ```
-   npm pack path/to/gridify/dist/studio-community
-   npm i ./gridify-studio-0.0.0.tgz
+   npm install @gridify/studio
    ```
 
 3. In `angular.json`, raise the `initial` budget of the production build (`maximumWarning: 1MB`, `maximumError: 2MB`; the starter budget of 500 kB is too small for the library).

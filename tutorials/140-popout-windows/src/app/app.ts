@@ -125,6 +125,11 @@ export class App {
           enabled: this.activeDocument() !== null,
           run: () => this.popout(),
         },
+        {
+          label: 'Open the document in a new window &after 6 seconds',
+          enabled: this.activeDocument() !== null,
+          run: () => this.popoutLater(),
+        },
         { separator: true },
         // The block of the engine: the main window, the popout windows, and Return all windows.
         { source: 'grd:windows' },
@@ -152,6 +157,11 @@ export class App {
   private popout(): void {
     const active = this.activeDocument();
     if (active) this.engine()?.api.popout(active.tabId);
+  }
+
+  /** The same, 6 seconds later from a timer: the gesture is over by then, so the browser blocks the window. */
+  private popoutLater(): void {
+    setTimeout(() => this.popout(), 6000);
   }
 
   /** A press in the toolbar of a popout window: `win` is the window of the copy of the toolbar. */

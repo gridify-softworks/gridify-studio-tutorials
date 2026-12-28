@@ -133,7 +133,7 @@ export class App {
         { source: 'grd:tools' },
         { separator: true },
         {
-          label: 'Remember the &position',
+          label: '&Closed tools come back to their place',
           checked: this.settings.rememberPosition(),
           run: () => this.settings.setRememberPosition(!this.settings.rememberPosition()),
         },

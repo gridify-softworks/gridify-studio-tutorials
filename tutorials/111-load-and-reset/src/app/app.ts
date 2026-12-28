@@ -98,7 +98,7 @@ export class App implements AfterViewInit {
     this.tell('Saved');
   }
 
-  /** Puts the saved layout in place of the one on the screen, as F5 does, but without reloading the page. */
+  /** Puts the saved layout in place of the one on the screen, without reloading the page: a tab that both have stays with its component. */
   protected load(): void {
     if (!this.engine().loadLayout()) this.tell('Nothing is saved yet: there is nothing to load');
   }

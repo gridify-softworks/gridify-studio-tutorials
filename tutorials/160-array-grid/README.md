@@ -6,7 +6,7 @@ This tutorial shows how to show the rows of an array in a grid (`grd-grid`), sor
 - describe the columns: the field, the title, the type, the format of numbers and dates (`GrdGridColumnDef`);
 - let the user sort by one column, and by more (`sortable`, Shift+click);
 - select one row, or several with check boxes (`selectionMode`, `[(selection)]`);
-- open a row with a double click or Enter (`rowActivated`).
+- open a row with a double click or Enter (`rowActivated`), and tell an opened row from a selected one.
 
 A series about the grid starts here, one thing at a time (160–168). The application starts from an empty `ng new`: a header, a switch and a grid of 500 made-up people. There is no docking engine.
 
@@ -71,13 +71,16 @@ protected readonly columns: GrdGridColumnDef<Person>[] = [
 The grid keeps no data of its own: it asks a data source for the rows it draws. For rows in memory the source is `GrdGridArrayDataSource`; it sorts them in the browser:
 
 ```ts
-protected readonly source = new GrdGridArrayDataSource<Person>(makePeople(500), {
+/** 500 made-up people, the rows of the source. */
+private readonly people = makePeople(500);
+
+/** The rows in memory: the source sorts them in the browser. */
+protected readonly source = new GrdGridArrayDataSource<Person>(this.people, {
   getRowId: (person) => person.id,
-  i18n: { text: tkx },
 });
 ```
 
-`getRowId` gives every row an id. The selection keeps ids, not positions, so a selected row stays selected when the table is sorted. `tkx` gives the source the texts of the library (the empty value of a filter, Yes and No).
+`getRowId` gives every row an id. The selection keeps ids, not positions, so a selected row stays selected when the table is sorted. The texts that the filters of 161 need (the empty value, Yes and No) the source takes from the library by itself; its option `i18n` is only for an application that sorts text by another language than the browser's (`locale`) or translates with a function of its own (`text`). The class keeps the array in `people` too: step 5 finds the selected person in it.
 
 ### Step 4: the grid in the page
 
@@ -114,12 +117,28 @@ protected setSeveral(on: boolean): void {
 }
 ```
 
-`[(selection)]` is a `GrdGridSelection`: `{ all, ids }`. Usually `ids` are the selected rows. After the check box of the header `all` is `true`, and `ids` are the rows that are **not** selected; so "all" works for a table of a million rows too. The line under the grid counts them:
+`[(selection)]` is a `GrdGridSelection`: `{ all, ids }`. Usually `ids` are the selected rows. After the check box of the header `all` is `true`, and `ids` are the rows that are **not** selected; so "all" works for a table of a million rows too. With several rows the line under the grid counts them, with one row it names the person:
 
 ```ts
 const { all, ids } = this.selection();
 // "all" is every row except the ids (the check box of the header).
-const selected = all ? (this.source.totalCount() ?? 0) - ids.size : ids.size;
+const count = all ? (this.source.totalCount() ?? 0) - ids.size : ids.size;
+// Several rows are counted, one row is named.
+const selected = this.several() ? count : (this.selectedPerson()?.name ?? 'nobody');
+```
+
+The selection holds only the id of the selected row, not the row. So the class keeps the people by their ids, and a computed signal finds the person of the one id:
+
+```ts
+/** The people by their ids: the selection holds only the ids of the rows. */
+private readonly byId = new Map<GrdGridRowId, Person>(
+  this.people.map((person) => [person.id, person]),
+);
+/** The selected person of a single selection: the grid keeps the id, the person is ours. */
+private readonly selectedPerson = computed(() => {
+  const [id] = this.selection().ids;
+  return id === undefined ? null : (this.byId.get(id) ?? null);
+});
 ```
 
 ### Step 6: open a row
@@ -133,6 +152,8 @@ protected open(event: GrdGridRowActivate<Person>): void {
 }
 ```
 
+Opening a row is not selecting it. The selection is a state: the grid keeps it and shows it until the user changes it, and the code reads it whenever it needs it (here `selectedPerson`). Opening is an event: the user wants to see this one row now. The grid keeps nothing of it, so the page keeps the person itself, in `opened`. The active row, the one with the frame, is a third thing: the place of the keyboard. The arrows move it without changing the selection, Space selects it, Enter opens it.
+
 ### Step 7: run it
 
 ```
@@ -143,8 +164,8 @@ npm run tutorial 160
 
 1. **Sort.** Click **Salary**: the lowest salaries first, an arrow in the title. Click it again: the highest first.
 2. **Sort by two columns.** Click **Department**, then Shift+click **Salary**: the departments in order, and in each department the salaries. The titles show 1 and 2.
-3. **Select.** Click a row; move with the arrow keys, Page Up and Page Down, Home and End. The line says _Selected: 1_.
-4. **Open.** Double click a row, or press Enter: the line names the person.
+3. **Select.** Click a row: the line names the person, for example _Selected: Anna Marek_. Move with the arrow keys, Page Up and Page Down, Home and End: the frame of the active row moves, and the selection stays. Space selects the row with the frame.
+4. **Open.** Double click a row: the line names the person as selected and as opened. Then press ↓ and Enter: the row with the frame is opened, and the row you double clicked stays selected.
 5. **Several rows.** Turn on **Select several rows**. Tick three rows (_Selected: 3_), then the check box in the header (_Selected: 500_), then untick one (_Selected: 499_). Ctrl+click and Shift+click select rows too.
 6. **The columns.** Drag the edge of a title to make the column wider (a double click on the edge fits it to its content), and drag a title to move the column.
 7. **Scroll.** 500 rows scroll smoothly: the grid draws only the rows you see.
@@ -161,9 +182,9 @@ import {
   GrdGrid,
   GrdGridArrayDataSource,
   GrdSwitch,
-  tkx,
   type GrdGridColumnDef,
   type GrdGridRowActivate,
+  type GrdGridRowId,
   type GrdGridSelection,
 } from '@gridify/studio';
 import { makePeople, type Person } from './people';
@@ -248,17 +269,28 @@ export class App {
     { field: 'active', header: 'Active', type: 'boolean', sortable: true },
   ];
 
-  /** The rows in memory: the source sorts them in the browser. `tkx` gives it the texts of the library. */
-  protected readonly source = new GrdGridArrayDataSource<Person>(makePeople(500), {
+  /** 500 made-up people, the rows of the source. */
+  private readonly people = makePeople(500);
+
+  /** The rows in memory: the source sorts them in the browser. */
+  protected readonly source = new GrdGridArrayDataSource<Person>(this.people, {
     getRowId: (person) => person.id,
-    i18n: { text: tkx },
   });
 
   /** One row (a click) or several (the check boxes). */
   protected readonly several = signal(false);
   /** The ids of the selected rows. */
   protected readonly selection = signal<GrdGridSelection>(GRD_GRID_EMPTY_SELECTION);
-  /** The person of the last row opened with a double click or Enter. */
+  /** The people by their ids: the selection holds only the ids of the rows. */
+  private readonly byId = new Map<GrdGridRowId, Person>(
+    this.people.map((person) => [person.id, person]),
+  );
+  /** The selected person of a single selection: the grid keeps the id, the person is ours. */
+  private readonly selectedPerson = computed(() => {
+    const [id] = this.selection().ids;
+    return id === undefined ? null : (this.byId.get(id) ?? null);
+  });
+  /** The person of the last row opened with a double click or Enter: the grid keeps nothing of it. */
   private readonly opened = signal<Person | null>(null);
 
   protected setSeveral(on: boolean): void {
@@ -274,7 +306,9 @@ export class App {
   protected readonly line = computed(() => {
     const { all, ids } = this.selection();
     // "all" is every row except the ids (the check box of the header).
-    const selected = all ? (this.source.totalCount() ?? 0) - ids.size : ids.size;
+    const count = all ? (this.source.totalCount() ?? 0) - ids.size : ids.size;
+    // Several rows are counted, one row is named.
+    const selected = this.several() ? count : (this.selectedPerson()?.name ?? 'nobody');
     const person = this.opened();
     const opened = person ? `${person.name} (${person.department}, ${person.city})` : 'nobody yet';
     return `Selected: ${selected}. Opened: ${opened}.`;
@@ -367,7 +401,8 @@ export const appConfig: ApplicationConfig = {
 - **The type of a column** decides the sorting (numbers as numbers, dates as dates, text by the language), the alignment (numbers to the end) and the filter of 161. A `date` column takes an ISO text, a `Date` or a number of milliseconds.
 - **Formats.** A number is written by `Intl.NumberFormat` (here euros without cents), a date by a mask in the style of the Angular `DatePipe` (`d MMM yyyy` is _5 Oct 2011_). Both follow the language of the application.
 - **Widths.** By default the columns are as wide as their content, and the rest of the width is shared out (`autoWidth` is `fill`). A column that the user widened keeps its width; 163 saves it.
-- **The selection holds ids.** It survives sorting and scrolling; the row with the id 12 stays selected wherever it goes.
+- **The selection holds ids.** It survives sorting and scrolling; the row with the id 12 stays selected wherever it goes. To show a selected row, the page finds it by its id in its own rows (`byId`).
+- **Selected, active, opened.** The selection is a state of the grid (`[(selection)]`) that stays until the user changes it. The active row (the frame) is where the keyboard is. Opening is an event (`rowActivated`): the grid keeps nothing of it, and the page decides what it means.
 - **The size of the first load.** The grid is a big component: with the header it is about 1 MB of the first load, and the next tutorials add filters, editors and bars. The projects of the grid tutorials have an `initial` budget of `maximumWarning: 1.5MB` (`maximumError: 2MB`) in `angular.json`; with the 1 MB of the tutorials before, `ng build` would warn.
 
 ## What you get without writing any of it
@@ -394,8 +429,7 @@ The quick way: `npm run tutorial:eject 160 path/to/new-folder` in the root of th
 2. Install the library as in 010 (step 2 there, also about the `.npmrc`):
 
    ```
-   npm pack path/to/gridify/dist/studio-community
-   npm i ./gridify-studio-0.0.0.tgz
+   npm install @gridify/studio
    ```
 
 3. Write `src/styles.scss` as above: the styles of the library, the full height of the page, the font, and the background and the color of the theme.

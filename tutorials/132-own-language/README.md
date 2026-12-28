@@ -74,7 +74,7 @@ export const APP_FR: GrdDictionary = {
   'app.tab.counter': 'Compteur',
 ```
 
-`app.menu.about` is left out on purpose: Help › About this tutorial stays English in French. The texts after it are in the file; the counter, for example, says `{ one: '{count} clic', other: '{count} clics' }`. French uses `one` for 0 as well, so the counter starts at _0 clic_.
+`app.menu.about` is left out on purpose: Help › About this tutorial stays English in French. The texts after it are in the file; the counter, for example, says `{ one: '{count} clic', many: '{count} de clics', other: '{count} clics' }`. French uses `one` for 0 as well, so the counter starts at _0 clic_, and `many` for the millions (_1 000 000 de clics_).
 
 ### Step 3: the library in French
 
@@ -640,11 +640,10 @@ The quick way: `npm run tutorial:eject 132 path/to/new-folder` in the root of th
 
    Accept the defaults for any other question.
 
-2. Install the library. While Gridify is not on npm, the library is the package `dist/studio-community` of the repository, packed into a file (see step 2 of 010, also about the `.npmrc`):
+2. Install the library from npm (see step 2 of 010, also about the `.npmrc`):
 
    ```
-   npm pack path/to/gridify/dist/studio-community
-   npm i ./gridify-studio-0.0.0.tgz
+   npm install @gridify/studio
    ```
 
 3. In `angular.json`, raise the `initial` budget of the production build (`maximumWarning: 1.5MB`, `maximumError: 2MB`; the starter budget of 500 kB is too small for the library and a dictionary).

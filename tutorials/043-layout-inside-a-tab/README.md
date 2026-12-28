@@ -230,6 +230,7 @@ npm run tutorial 043
 - **Three panes**: `[columns]="['200px', '1fr', '1fr']"` and three `grd-split-pane`s.
 - **A grid**: `[columns]` and `[rows]` together, with `rowSpan` and `columnSpan` on a pane (a tree on the left over both rows, an editor and a console on the right).
 - **A stack that wraps**: `wrap` lets a row of elements go on in the next line when it has no room.
+- **A line only under the pointer**: the line is drawn thin in the color of the borders, and lit while the pointer, a drag or the keys are on it. `showLines="false"` draws it only then (panes in colors of their own part well by themselves); `provideGrdControlDefaults({splitterShowLines: false})` in `app.config.ts` does that for every splitter.
 
 ## Build it yourself
 

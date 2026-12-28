@@ -244,7 +244,7 @@ export class App {
 
 - **`serialize: 'html'` is the default of an HTML tab.** The engine writes the HTML of the tab into the saved layout (`content`), and on a load the tab shows that HTML again. Whatever made the HTML (a template string with the time, data of a server) does not run again: the HTML is a copy of how the tab looked when it was saved.
 - **What is saved for a tab.** Every field of the tab except the ones that live only while the page runs: `id`, `role`, `icon`, `title` (the text it has now), `content`, `serialize`, `colorIndex` (the color of the document tab), `contentEdited`, `tag` and the behavior of the tab when it has them. Not saved: a component class (`componentType`), the text of the status bar of the tab, the mark of unsaved changes (`dirty`; it is saved only for a component that saves its own state, tutorial 120) and the signals behind a title or a content.
-- **The ids are new after a load.** The saved `id` (`grd-id-2`) is what the tab had; on a load the engine gives every node a new id. Do not keep ids of tabs between reloads; find a tab by its `tag` (`api.getByTag`), which is saved and stays.
+- **The ids are new after a reload.** The saved `id` (`grd-id-2`) is what the tab had; when the page loads the saved layout, the engine gives every node a new id. Do not keep ids of tabs between reloads; find a tab by its `tag` (`api.getByTag`), which is saved and stays.
 - **`setTabHtml` writes and saves.** It changes `content` of the tab, puts the new HTML into the page at once (the tab is not drawn again, only its HTML is replaced) and asks for a save. With automatic saving on (`setAutoSaveLayout(true)`, from 015) the layout is written a moment later (250 ms, merged with other changes).
 - **`contentEdited: true`** marks a tab whose HTML was written by `setTabHtml`. It matters for a tab of a default layout whose content is a signal (a text that follows the language): after a load such a tab is linked to its signal again, unless its HTML was changed; then the changed HTML stays.
 - **Only an HTML tab has HTML.** `setTabHtml` on a component tab (or a tab whose HTML comes from a callback, tutorial 115) does nothing and says so in the console. That is why `changeActive` asks first.
@@ -269,11 +269,10 @@ The quick way: `npm run tutorial:eject 114 path/to/new-folder` in the root of th
 
    Accept the defaults for any other question.
 
-2. Install the library. While Gridify is not on npm, the library is the package `dist/studio-community` of the repository, packed into a file (see step 2 of 010, also about the `.npmrc`):
+2. Install the library from npm (see step 2 of 010, also about the `.npmrc`):
 
    ```
-   npm pack path/to/gridify/dist/studio-community
-   npm i ./gridify-studio-0.0.0.tgz
+   npm install @gridify/studio
    ```
 
 3. In `angular.json`, raise the `initial` budget of the production build (`maximumWarning: 1MB`, `maximumError: 2MB`; the starter budget of 500 kB is too small for the library).

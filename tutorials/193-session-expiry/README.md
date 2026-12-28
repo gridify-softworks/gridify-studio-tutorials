@@ -6,7 +6,8 @@ This tutorial shows what happens when the session of a user ends while they work
 - open the sign-in window over a running application (`<grd-login-host />`, `GrdAuth.requestSignIn()`);
 - let a request that the server refused (`401`) open that window and be sent again after the sign-in (`grdAuthInterceptor`);
 - lock the screen after a time without a click or a key (`idleLock`), and open it only for the same user;
-- react to the events of the session (`signedIn`, `expired`, `signedOut`), and drop the work of a user when somebody else signs in.
+- react to the events of the session (`signedIn`, `expired`, `signedOut`), and drop the work of a user when somebody else signs in;
+- know where a real server keeps the session: in a row of its database, or in a signed token.
 
 It continues the series of 190–192. There is no router: one page, with a note that stands for unsaved work, orders from the (pretend) server, the session with buttons that end it in each way, and a log of what happened.
 
@@ -219,8 +220,12 @@ protected forget(): void {
   this.log.write('The server forgot the session. Nothing shows until a request or a refresh.');
 }
 
-/** What GrdAuth does by itself when the time of a session is up and it cannot be refreshed. */
+/**
+ * What GrdAuth does by itself when the time of a session is up and it cannot be refreshed. The
+ * pretend server forgets the session too, as a real server does when its time is up.
+ */
 protected endNow(): void {
+  demoServer.expireSession();
   this.auth.expire('timeout');
 }
 
@@ -231,7 +236,7 @@ protected lock(): void {
 ```
 
 - **The server forgets the session** (`demoServer.expireSession()`, a button of the pretend server only): nothing shows until the next request, which gets `401`, or until the next refresh of the session (30 seconds before its end), which the server refuses: then the session ends by itself with the reason `refresh-failed`.
-- **End the session now** (`auth.expire('timeout')`) does what `GrdAuth` does itself at the end of a session that cannot be refreshed.
+- **End the session now** (`auth.expire('timeout')`) does what `GrdAuth` does itself at the end of a session that cannot be refreshed; the pretend server forgets the session too (`demoServer.expireSession()`), as a real server does when its time is up.
 - **Lock the screen** (`auth.lock()`) does what `idleLock` does after three minutes.
 
 ### Step 9: run it
@@ -250,6 +255,27 @@ npm run tutorial 193
 6. **The lock.** Type a note as Jan, press **Lock the screen**: the window says _The screen is locked._ Sign in as `eva`: _Sign in with the same account._ Sign in as `jan`: the screen opens, and Jan's note is there.
 7. **The lock by itself.** Do not touch the page for three minutes: it locks.
 8. **Sign out**: the sign-in screen, and the note is gone.
+
+## Where the server keeps the session
+
+The page knows little about a session: `GrdAuth` holds who is signed in, until when, and a token, when the provider gave one. The rest is up to the server. A REST API is said to be **stateless**: the server remembers nothing between two requests. So how does it know the user? There are two ways:
+
+- **A row in the database** (a session on the server). The sign-in writes it: a random id, the user and the end. The browser gets only the id, in a cookie that no script can read (`HttpOnly`), and with every request the server looks up the row. Strictly speaking this is not stateless, but it is the usual way for a web application with a server of its own: `grdSessionProvider` (195) and `grdCredentialsProvider` (196) are made for it.
+- **A signed token** (a JWT). The user and the end are written in the token itself, so the server keeps nothing: it only checks the signature and the end. But it cannot take such a token back, so the token is good only for some minutes, and a second one, the **refresh token**, gets the next. That one the server must be able to refuse, so there is something in the database after all: a row for every refresh token, or a number at the user that is in the tokens too (raise it, and all of them are refused). The tokens come from your own server (`accessToken` in its answer, see 196) or from an identity provider (`grdOidcProvider`, see 199 and 200).
+
+The application is the same for both: `app.config.ts` has another provider (and no `grdDemoBackend`), and that is all. What the server does is different:
+
+| What happens         | A row in the database                                                              | A signed token                                                                                                 |
+| -------------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| A request carries    | the id, in the cookie: the browser adds it                                         | the token: `grdAuthInterceptor` adds it                                                                        |
+| A refresh            | moves the end in the row                                                           | gets a new token for the refresh token                                                                         |
+| A request gets `401` | the row is gone, or its end has passed                                             | the token has ended: `GrdAuth` first tries a quiet refresh, and the window opens only when that is refused too |
+| The user signs out   | the row is deleted, and the session is over at once                                | the page forgets the tokens, but a copy of the short one works until its end                                   |
+| The server restarts  | nothing, unless the server has its sessions only in memory: then they are all gone | nothing                                                                                                        |
+
+The pretend server of this tutorial does the first. It keeps one row: the user, a token (here it is only the id) and the end, and it compares the token of every request with the row. Its database is `localStorage`, so that the session lasts across F5. **The server forgets the session** (step 8) puts the end of that row into the past.
+
+Which one to take? For one web application with a server of its own, the row: it is simpler, and a sign-out works at once. Tokens pay off when the API has other callers too (a mobile application, other services), or when an identity provider gives them out.
 
 ## With a real server
 

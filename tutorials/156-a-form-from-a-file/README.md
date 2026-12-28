@@ -2,7 +2,7 @@
 
 This tutorial shows how to lay a form out by a file of the Form editor: an order whose labels, fields and group stand where the file says, in two variants for two ranges of widths. The fields are the application's own and are bound to Angular forms as always; the file only says where they stand. You will learn how to:
 
-- fetch the file from the assets and load it with `grdLoadFormLayout`, which translates its texts (`{"$expr": "t('Full name')"}`) with the translation of the library;
+- fetch the file from the assets and load it with `grdLoadFormLayout`, which translates its texts (`{"$expr": "tx('Full name')"}`) with the translation of the library;
 - lay a form of the file out with `<grd-form>` and put the controls into its places by their paths (`*grdFormArea="'billing.street'"`);
 - bind the controls to a reactive form whose groups are the application's own (`formGroupName` around the places of a subform);
 - show one layer of a group at a time (a person or a company, in the same cells) and keep the hidden layer out of the form (`disable()`);
@@ -39,7 +39,7 @@ The file is what the Form editor writes (`"format": "grd-form-layout"`). A form 
       "name": "order",
       "layers": [{ "name": "subject", "layers": ["person", "company"] }],
       "elements": [
-        { "kind": "static", "name": "nameLabel", "text": { "$expr": "t('Full name')" }, "for": "name", "layer": "person" },
+        { "kind": "static", "name": "nameLabel", "text": { "$expr": "tx('Full name')" }, "for": "name", "layer": "person" },
         { "kind": "input", "name": "name", "layer": "person" },
         { "kind": "subform", "name": "billing", "form": "address" }
       ],
@@ -66,7 +66,7 @@ The whole file is in `public/forms`, so the application gets it from its own add
 
 ### Step 2: loading it
 
-The file is fetched once. `grdLoadFormLayout` checks it and gives the layout that `<grd-form>` takes. The texts of the file call `t()`, the translation of the library (as `tr`, `tx` and `tk` do; an application with a translation of its own gives it in `functions`), which the loader makes for every text while it loads, so in a `computed` the file is loaded again when the language changes:
+The file is fetched once. `grdLoadFormLayout` checks it and gives the layout that `<grd-form>` takes. The texts of the file call `tx()`, the translation of the library, the same as in code (`tkx()` translates a key; a translator of the application, such as `tr`, is given in `functions`), which the loader makes for every text while it loads, so in a `computed` the file is loaded again when the language changes:
 
 ```ts
 private readonly file = signal<unknown>(null);
@@ -134,7 +134,7 @@ effect(() => {
 
 ### Step 6: the variant and the language
 
-`(variantChanged)` tells the `minWidth` of the variant that is laid out, at the start and every time the width takes the form into another one. The texts of the file are translated by `t()` with the dictionaries of the application (`src/app/texts.ts`), registered at the start; the language select of the header changes the language, the file is loaded again, and the fields keep their values.
+`(variantChanged)` tells the `minWidth` of the variant that is laid out, at the start and every time the width takes the form into another one. The texts of the file are translated by `tx()` with the dictionaries of the application (`src/app/texts.ts`), registered at the start; the language select of the header changes the language, the file is loaded again, and the fields keep their values.
 
 `src/app/app.config.ts` registers the dictionaries once and keeps the language that the user chooses:
 
@@ -153,7 +153,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     // The language that the user chooses in the header is kept in localStorage under the key of this tutorial.
     provideGrdLanguage({ storageKey: 'tutorial-156-language' }),
-    // The texts of the application and those of the file (t('Full name')), once at the start. English is the key.
+    // The texts of the application and those of the file (tx('Full name')), once at the start. English is the key.
     provideEnvironmentInitializer(() => {
       const i18n = inject(GrdI18n);
       i18n.register('de', DE);
@@ -170,8 +170,8 @@ export const appConfig: ApplicationConfig = {
 3. **Press Save with the company switched on and no company name.** _Correct the marked fields._ The message is a badge on the top right corner of Company name, and only the shown layer is checked.
 4. **Fill in the company and press Save.** The box at the bottom has the value of the form: the company and no person (its group is disabled).
 5. **Choose Deutsch in the header.** The labels are German, the title of the group is _Lieferung_, and everything you typed is still there.
-6. **Click the label Delivery by.** The radio button of the courier gets the focus.
-7. **Type `abc` into E-mail address, leave the field and choose a denser density in the header.** The badge of the e-mail stands on the corner of the field, and the rows come closer together with the controls while the badge keeps its room.
+6. **Click the label Delivery by** (_Lieferart_). The radio button of the courier gets the focus.
+7. **Switch A company off, type `abc` into the e-mail address, leave the field and choose a denser density in the header.** The badge of the e-mail stands on the corner of the field, and the rows come closer together with the controls while the badge keeps its room.
 
 ## The code
 

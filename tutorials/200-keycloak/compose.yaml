@@ -1,0 +1,18 @@
+# Keycloak for tutorial 200, on http://localhost:8080. `docker compose up` in this folder starts it
+# and imports the realm orders of keycloak/orders-realm.json: the application, two roles and two
+# users. The administration: http://localhost:8080/admin, admin / admin.
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    # The development mode (http, the data in the container), and the import of the realm files
+    # of /opt/keycloak/data/import when it starts: a realm that is there already stays as it is.
+    command: [start-dev, --import-realm]
+    environment:
+      # The first administrator of Keycloak, only for this machine.
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports:
+      # Only this machine reaches it.
+      - '127.0.0.1:8080:8080'
+    volumes:
+      - ./keycloak:/opt/keycloak/data/import:ro

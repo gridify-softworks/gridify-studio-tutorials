@@ -19,7 +19,7 @@ Open http://localhost:30164, double click a name, change it and press Enter. The
 
 ## Step by step
 
-Start from the application of 160 (or one made by `npm run tutorial:eject 160 path/to/new-folder` in the root of the repository). The switch, the line under the grid and their code are not needed here: take out `several`, `selection`, `opened`, `setSeveral`, `open` and `line`.
+Start from the application of 160 (or one made by `npm run tutorial:eject 160 path/to/new-folder` in the root of the repository). The switch, the line under the grid and their code are not needed here: take out `several`, `selection`, `byId`, `selectedPerson`, `opened`, `setSeveral`, `open` and `line`.
 
 ### Step 1: editable columns
 
@@ -162,7 +162,6 @@ import {
   GrdAppHeader,
   GrdGrid,
   GrdGridArrayDataSource,
-  tkx,
   type GrdGridCellEdit,
   type GrdGridColumnDef,
 } from '@gridify/studio';
@@ -279,9 +278,11 @@ export class App {
     { field: 'active', header: 'Active', type: 'boolean', sortable: true, editable: true },
   ];
 
-  protected readonly source = new GrdGridArrayDataSource<Person>(makePeople(500), {
+  /** 500 made-up people, the rows of the source. */
+  private readonly people = makePeople(500);
+
+  protected readonly source = new GrdGridArrayDataSource<Person>(this.people, {
     getRowId: (person) => person.id,
-    i18n: { text: tkx },
   });
 
   protected readonly lastChange = signal('No change yet.');

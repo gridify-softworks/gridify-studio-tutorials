@@ -357,7 +357,7 @@ export class Invoice {
 
 ## How it fits together
 
-- **`serialize: 'json'` is the default of a component tab with a key.** The tab is saved with `componentKey`, its `inputs` and `"serialize": "json"`, never with the class. On a load the engine asks the registry for the class of the key, makes the component, gives it the inputs and shows it.
+- **`serialize: 'json'` is the default of a component tab with a key.** The tab is saved with `componentKey`, its `inputs` and `"serialize": "json"`, never with the class. When the page loads the saved layout, the engine asks the registry for the class of the key, makes the component, gives it the inputs and shows it.
 - **Register every key at startup.** A saved layout can name any key that a tab of the application ever had, so every such key is registered when the application starts, before the engine shows the saved tabs (the constructor of `App` is a good place). A key that is missing gives the error box of step 6, and the tab stays, so that **Try again** can work once the key is there.
 - **The class and the key together** (`componentType` and `componentKey`) register the key when the tab is opened, if it is not registered yet. That is handy while the page runs and is not enough after a reload: steps 6 and 7. An engine that saves its layout says so in the console while you develop (Angular's dev mode), once for the key. The tabs of a `defaultLayout` that give both are registered by the engine whenever the default layout is set, so they need nothing more.
 - **The inputs are JSON.** They are saved through `JSON.stringify`: a number stays a number and a string a string, a `Date` comes back as a string, an object of a class as a plain object, and an input that JSON cannot hold (a function) is left out with a warning in the console. Keep inputs small (an id, not the data) and load the rest in the component.
@@ -389,11 +389,10 @@ The quick way: `npm run tutorial:eject 117 path/to/new-folder` in the root of th
 
    Accept the defaults for any other question.
 
-2. Install the library. While Gridify is not on npm, the library is the package `dist/studio-community` of the repository, packed into a file (see step 2 of 010, also about the `.npmrc`):
+2. Install the library from npm (see step 2 of 010, also about the `.npmrc`):
 
    ```
-   npm pack path/to/gridify/dist/studio-community
-   npm i ./gridify-studio-0.0.0.tgz
+   npm install @gridify/studio
    ```
 
 3. In `angular.json`, raise the `initial` budget of the production build (`maximumWarning: 1MB`, `maximumError: 2MB`; the starter budget of 500 kB is too small for the library).

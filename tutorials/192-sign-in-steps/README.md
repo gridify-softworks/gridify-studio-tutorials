@@ -5,6 +5,7 @@ This tutorial shows what happens when a name and a password are not the whole si
 - offer several ways to sign in on one screen (several providers);
 - see the steps that the server asks for after the password (`GrdAuth.pending()`), and how the screen asks them;
 - know which way a user signed in with (`session().method`);
+- know where the look and the texts of the screen come from, and how to change them (the logo, the text of a step, more check boxes);
 - connect the links _Forgot your password?_ and _Create an account_ to the application.
 
 It continues the series of 190 (the sign-in page) and 191 (what a user may do). There is no router here: one page has the sign-in screen, the accounts to try, and what `GrdAuth` says while you try them.
@@ -54,6 +55,8 @@ export const appConfig: ApplicationConfig = {
 - the providers that ask for fields (**Password** and **Company directory**) are forms, shown as **tabs** at the top of the screen;
 - the identity provider is a **button** under the forms, behind _or_ (**Continue with Demo ID**).
 
+So **the look of the screen depends on the providers**. With one form there are no tabs, without an identity provider there is no button, and the fields of a form are the ones that its provider asks for. The page has no code for any of it. (`[providers]="['password']"` on `<grd-login>` draws only some of the providers, in that order.)
+
 The screen remembers the tab that was used last and starts with it the next time (`rememberMethod`, on by default; only the id of the tab is kept, never a name or a password).
 
 `src/app/demo-server.ts` is the pretend server of 190 with its own key:
@@ -89,7 +92,7 @@ export const demoServer = new GrdDemoAuth({ storageKey: 'tutorial-192-session' }
 />
 ```
 
-Nothing in this code knows about the steps. When the server asks for one, `<grd-login>` turns into that step by itself: the text of the server, the fields of the step, **Back** and **Continue**. **Back** gives the step up and shows the first form again.
+Nothing in this code knows about the steps. When the server asks for one, `<grd-login>` turns into that step by itself: the text of the step, its fields, **Back** and **Continue**. **Back** gives the step up and shows the first form again. Where the text and the fields come from is [below](#where-the-look-and-the-texts-come-from).
 
 The two links only ask the application, because only the server of the application can reset a password or create an account; the library has no page for them:
 
@@ -222,11 +225,101 @@ npm run tutorial 192
 9. **The identity provider.** Sign out and press **Continue with Demo ID**. A real identity provider would show its own page; the pretend one signs Eva in at once. The method is `oidc:demo`.
 10. **The links.** Press _Forgot your password?_ or _Create an account_: the message of the application.
 
+## Where the look and the texts come from
+
+`<grd-login>` is put together from the page that shows it, the providers, the server and the library:
+
+| On the screen                                                            | Comes from                 | How to change it                                                                         |
+| ------------------------------------------------------------------------ | -------------------------- | ---------------------------------------------------------------------------------------- |
+| The logo                                                                 | the page                   | an image of your own inside the tag (below); without it the mark of the library is drawn |
+| The heading, the line under it, the selects in the corner, the two links | the page                   | `heading`, `subtitle`, `preferences`, `forgotPassword`, `register`                       |
+| The forms, the tabs, the buttons under _or_                              | the providers              | the list in `provideGrdAuth` (step 1)                                                    |
+| The fields of a form                                                     | its provider               | `fields` of the provider                                                                 |
+| The text of a step, its fields, the text beside a check box              | the library, or the server | a text in the dictionary, or `message` and `fields` of the server (below)                |
+| The text of an error                                                     | the library                | its dictionary; for a code that the library does not know, the `message` of the server   |
+
+### The logo
+
+An image with the attribute `grdLoginLogo`, inside the tag:
+
+```html
+<grd-login heading="Sign in">
+  <img grdLoginLogo src="logo.svg" alt="" />
+</grd-login>
+```
+
+The file lies in `public`. The logo is up to `3em` high; `--grd-login-logo-size` says another height. The screen in a window (`mode="dialog"`) has no logo.
+
+### The text of a step
+
+A server of your own (with `grdCredentialsProvider`, see 196) says only which step it wants, and the library has the text and the fields of three of them: a code (`otp`), a new password (`password-change`) and the terms (`terms`). _Enter the 6-digit code from your authenticator app._, the field _Verification code_, and the text beside the check box, _I accept the terms of use_, are in its dictionary, in English, German and Japanese.
+
+Your code has four digits, and it comes by SMS? There are two ways to change the text:
+
+- **The server** sends a `message` with the step, and the screen shows it in place of the text of the library:
+
+  ```json
+  {
+    "challenge": {
+      "type": "otp",
+      "ticket": "t-1",
+      "message": "Enter the 4-digit code that we sent to your phone."
+    }
+  }
+  ```
+
+- **The application** changes the text in the dictionary, for every step of this kind (`extend` of `GrdI18n`, see 133):
+
+  ```ts
+  i18n.extend('en', {
+    'grd.auth.challenge.otp': 'Enter the 4-digit code from the SMS.',
+    'grd.auth.field.terms': 'I accept the rules of the shop',
+  });
+  ```
+
+The field takes a code of any length: the server decides whether the code is right.
+
+### More check boxes, or a text to type
+
+The server sends `fields`, and the screen draws them in place of the ones of the library. The text beside a check box is the `label` of its field:
+
+```json
+{
+  "challenge": {
+    "type": "terms",
+    "ticket": "t-2",
+    "message": "A few things before you start.",
+    "fields": [
+      {
+        "name": "terms",
+        "type": "checkbox",
+        "label": "I accept the terms of use",
+        "required": true
+      },
+      {
+        "name": "privacy",
+        "type": "checkbox",
+        "label": "I agree to the processing of my data",
+        "required": true
+      },
+      {
+        "name": "company",
+        "type": "text",
+        "label": "Your company",
+        "hint": "As it is in the contract"
+      }
+    ]
+  }
+}
+```
+
+What the user typed goes back to the server under the names of the fields. 196 has a server that asks for a step, shows every request, and lists what a field can have. A provider written by hand gives the same `message` and `fields` in `grdAuthChallenge`.
+
 ## With a real server
 
 The screen and the page stay as they are; only the providers change:
 
-- **Steps**: a provider of your own answers `grdAuthChallenge({ type: 'otp', fields: [...], message, ticket })` instead of a user, when its server asks for a step; `GrdAuth` then calls its `answer(challenge, input)` with what the user typed. The playground (Help, _Sign-in_) shows such a provider.
+- **Steps**: `grdCredentialsProvider` (196) sends the name and the password to your server, and draws the step that the server asks for, as above. A provider written by hand answers `grdAuthChallenge({ type: 'otp', fields: [...], message, ticket })` instead of a user, when its server asks for a step; `GrdAuth` then calls its `answer(challenge, input)` with what the user typed. The playground (Help, _Sign-in and user_, _Backend and JSON_) shows such a provider.
 - **A directory** is not asked by the browser: a browser never talks to a directory or a database. The backend of the application does, and the provider sends it the name, the password and the domain.
 - **An identity provider**: `grdOidcProvider({ id, label, authority, clientId, redirectUri, scope })` (OpenID Connect with PKCE), or `grdSessionProvider({ me, login, ... })` when the backend runs the sign-in at the identity provider itself and keeps the session in a cookie.
 

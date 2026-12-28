@@ -5,10 +5,11 @@ This tutorial shows what a signed-in user sees of themselves: the user menu at t
 - put the user menu into the header (`grd-user-menu`): **Sign in** for nobody, the face and the name of the user, and a panel with the card of the user and the commands;
 - add the commands of the application to the menu (`items`), and show the presence of the user (`status`) and the names of the roles (`roleLabels`);
 - open the profile in a window (`GrdProfileDialog`), with the topics of the notifications and a callback for each save;
+- know where the tabs of the profile come from, how to choose them, and how to add your own (`tabs`, `pages`);
 - write the store that the profile loads and saves through (`GrdProfileStore`, `provideGrdProfileStore`): the one class that the application writes for the profile;
 - keep the theme, the density and the language of each user apart (`auth.userKey`, `setStorageKey`).
 
-It closes the series of 190–193. There is no router: one page with the header, and what the application knows about the user.
+It goes on from the series of 190–193. There is no router: one page with the header, and what the application knows about the user.
 
 ```
 npm run tutorial 194
@@ -65,7 +66,7 @@ const profiles = new Map<string, GrdProfile>();
 /** The other places where each user is signed in, by the id of the user. */
 const places = new Map<string, GrdProfileSession[]>();
 
-/** The largest photo this server takes. (The page itself turns back a file over 2 MB.) */
+/** The largest photo this server takes. */
 const PHOTO_MAX = 1024 * 1024;
 
 /** A pause as long as a request to a server takes. */
@@ -119,11 +120,15 @@ export class ProfileStore implements GrdProfileStore {
     return grdProfileOk(profile);
   }
 
+  /** The largest photo, for the window: it writes "Up to 1 MB" and turns back a larger one itself. */
+  readonly avatarMaxSize = PHOTO_MAX;
+
   /** POST /api/profile/photo: keeps a photo and answers with its address. */
   async uploadAvatar(file: File): Promise<GrdProfileResult<string>> {
     await serverPause();
     // Only somebody who is signed in may (whoAsks throws for nobody).
     this.whoAsks();
+    // The window has checked the type and the size already; a server checks them again.
     if (!file.type.startsWith('image/')) return { status: 'error', code: 'file-type' };
     if (file.size > PHOTO_MAX) return { status: 'error', code: 'file-size' };
     // A real server keeps the file and answers with its URL; here the photo is a `data:` URL.
@@ -228,6 +233,7 @@ function readAsDataUrl(file: File): Promise<string> {
 - **`save(patch)`** gets only the fields that changed, and answers with the profile as the server has it now: `grdProfileOk(profile)`. A refusal is `{ status: 'error', code }`. The profile has a text for the codes of the library (`email-taken`, `invalid-email`, `invalid-password`, `weak-password`, `file-type`, `file-size`, `forbidden`, `network`, `unknown`) and shows `message` for a code of your own.
 - **A method that throws** is a refusal too: an error with `status` 401 or 403 is `forbidden` (here: nobody is signed in), with `status` 0 it is `network` (the server cannot be reached).
 - **The methods after `save` are optional**, and the profile draws only what the store can do: without `uploadAvatar` no button for a photo, without `changePassword` no form of the password (a user who signs in at an identity provider has no password here), without `sessions` no list of the places. The switch of the second factor is there when the profile says whether it is on (`twoFactor`).
+- **`avatarMaxSize`** is the largest photo that the server takes, in bytes. The window writes it beside the button (_Up to 1 MB_) and turns back a larger one before it is sent. It is optional too: without it the window says 2 MB.
 - **Who asks** is what the server knows from its own session (`whoAsks()`), never what the browser says: a page can say anything.
 
 ### Step 3: tell the application about it
@@ -291,7 +297,7 @@ The menu has no state of its own: it reads `GrdAuth`, so it follows every sign-i
 <grd-login-host />
 ```
 
-The window has the sign-in screen with every step of 192: the code of the second factor too (step 11 of _Try it_).
+The window has the sign-in screen with every step of 192: the code of the second factor too (step 12 of _Try it_).
 
 ### Step 6: the profile in a window
 
@@ -318,7 +324,25 @@ protected openProfile(tab?: string): void {
 - **`selected`** is the tab to show first. _Settings…_ asks for **Preferences** (`'preferences'`): this application has no settings of its own but the appearance.
 - **`saved`** is called after every save that succeeded, with the profile as the store answered it. The page shows it under _What the store gave back_.
 
-The window has four tabs: **Profile** (the photo, the sign-in name, the name, the e-mail, the telephone number), **Security** (the password, the second factor, the places), **Preferences** (the theme, the density, the language) and **Notifications**. A change of the name, the e-mail or the photo goes into the session at once (`GrdAuth.updateUser`): the menu, the page and everything else that reads `auth.user()` show it without a reload.
+The window has four tabs: **Profile** (the photo, the sign-in name, the name, the e-mail, the telephone number), **Security** (the password, the second factor, the places), **Preferences** (the theme, the density, the language) and **Notifications**. A saved name, e-mail or photo goes into the session at once (`GrdAuth.updateUser`): the menu, the page and everything else that reads `auth.user()` show it without a reload.
+
+**Nothing is saved before Save.** Every tab has **Save** and **Revert** at its bottom, with what happened beside them, and they stay in view when the page is longer than the window and scrolls. **Save** saves the tab that it stands on, and **Revert** takes back everything that was changed on it. A photo that is chosen is only shown in the window, and a theme, a density or a language is only a preview, although the whole application shows it: without **Save** the old one comes back. One thing is done at once: **Sign out** at another place, because it is a command, not a setting. When the user has a change that is not saved and chooses another tab, or closes the window, the profile asks first: **Save**, **Leave** (the change is taken back) or **Stay**.
+
+The four tabs come with the library, and a tab that has nothing to show is not drawn: without `topics` there is no Notifications, and a store that does nothing for the security (no `changePassword`, no `sessions`, no `twoFactor` in the profile) has no Security. The application can choose the tabs too, and add its own. This tutorial shows all four; the other way looks like this:
+
+```ts
+this.profile.open({
+  // The tabs of the library that we want, in our order.
+  tabs: 'profile security',
+  // Tabs of our own, after them.
+  pages: [{ name: 'work', label: 'Work', component: WorkPage }],
+});
+```
+
+- **`tabs`** names the tabs of the library (`profile`, `security`, `preferences`, `notifications`), in a text or in a list. A tab that is not named is not drawn, and an empty list (`[]`) draws none of them.
+- **`pages`** adds tabs of the application. A page has a `name` (what `selected` takes), a `label` and a `component`; it can also have an `icon`, a `badge` and a `tooltip`, and be `disabled` or `hidden`. The component injects `GrdProfileState`, which has the profile (`profile()`) and saves it through the same store (`save()`).
+
+Tutorial 197 builds two such pages, step by step.
 
 ### Step 7: the commands of the application, and the presence
 
@@ -422,14 +446,15 @@ npm run tutorial 194
 3. **The panel.** Press the button: the card (_Eva Müller_, her e-mail, _Online_ and the badge _Administrator_), _My profile…_, _Settings…_, the heading _Presence_ with four rows, _Switch account_ and _Sign out_. Choose **Away**: the dot changes on the button, on the card and on the page, and _Away_ has the check mark.
 4. **The name.** _My profile…_ opens the window on **Profile**. Change the name to `Eva Nová` and press **Save**: _Saved._, and the button and the page have the new name at once. _What the store gave back_ shows the profile as the store answered it.
 5. **An e-mail of another account.** Type `jan.wagner@example.com` and press **Save**: _Another account uses this e-mail address._ (the server checked that). `eva@` is turned back before anything is sent: _Enter an e-mail address, for example name@example.com._ **Revert** brings back what was saved.
-6. **A photo.** Press **Choose a photo** (or drop an image on it) and choose an image: it is in the window, on the button and on the page. A file that is not an image: _Choose an image._; an image over 1 MB: _The photo is too big._ (the window turns back more than 2 MB by itself, this server more than 1 MB). **Remove the photo**: the initials are back.
-7. **The password.** On **Security**, type the current password `gridify` and a new one twice (8 characters or more; the meter shows how strong it is). A wrong current password: _The current password is wrong._; two new ones that differ: _The two passwords are not the same._ After **Change the password**: _The password was changed._
-8. **Two-step verification.** Tick _Ask for a code when I sign in_.
-9. **Where you are signed in.** This browser (_This device_) and two other places. Press **Sign out** at _Safari on iPhone_: it is gone. This browser has no such button: the user signs out by the menu.
-10. **Notifications.** Tick _News and tips_: it is saved at once (there is no button), and _What the store gave back_ has `"news": true`.
-11. **Signing in again.** Close the window and choose _Sign out_ in the menu. Press **Sign in** and sign in as `eva` with `gridify`: _The name or the password is not correct._ With the new password the window asks for the code (step 8): type `123456`.
-12. **The appearance.** _Settings…_ opens the window on **Preferences**. Choose the theme _IDE Dark_ and the language _Deutsch_: the window and the menu speak German (the texts of this tutorial are its own, in English only), and the selects in the header show the same choice (they are the same services). Sign out: the appearance of nobody is back. Sign in as `jan`: his own. _Switch account_ to `eva` (her new password and the code): dark and German again.
-13. **F5.** Eva stays signed in (as in 190), and so does her appearance (it is in `localStorage`). Her name, photo, password and second factor are as they were at the start: the pretend server lives in the memory of the page.
+6. **A change that is not saved.** Type a telephone number, do not save, and press **Close**: the profile asks. **Stay** keeps the window open, with the number as you typed it. Choose the tab **Security**: it asks the same. **Leave** takes the change back and shows the tab; **Save** would save the number first, and then go on.
+7. **A photo.** Press **Choose a photo** (or drop an image on it) and choose an image: the window shows it. Press **Save**: it is on the button and on the page too. A file that is not an image: _Choose an image._; an image over 1 MB: _The photo is too big._ (the window knows the limit from the store and does not even send it). **Remove the photo** and **Save**: the initials are back.
+8. **The password.** On **Security**, type the current password `gridify` and a new one twice (8 characters or more; the meter shows how strong it is), and press **Save**. A wrong current password: _The current password is wrong._; two new ones that differ: _The two passwords are not the same._ When everything is right: _The password was changed._
+9. **Two-step verification.** Tick _Ask for a code when I sign in_ and press **Save** (one **Save** can take it together with the password).
+10. **Where you are signed in.** This browser (_This device_) and two other places. Press **Sign out** at _Safari on iPhone_: it is gone at once, without **Save**. This browser has no such button: the user signs out by the menu.
+11. **Notifications.** Tick _Mentions_ and _News and tips_ and press **Revert**: both are off again, because nothing was saved. Tick _News and tips_ and press **Save**: _What the store gave back_ has `"news": true`.
+12. **Signing in again.** Close the window and choose _Sign out_ in the menu. Press **Sign in** and sign in as `eva` with `gridify`: _The name or the password is not correct._ With the new password the window asks for the code (step 9): type `123456`.
+13. **The appearance.** _Settings…_ opens the window on **Preferences**. Choose the theme _IDE Dark_ and the language _Deutsch_: the whole application shows them at once, as a preview (**Zurücksetzen** would bring the old ones back). Press **Speichern**: now they are kept. The window and the menu speak German (the texts of this tutorial are its own, in English only), and the selects in the header show the same choice (they are the same services). Sign out: the appearance of nobody is back. Sign in as `jan`: his own. _Switch account_ to `eva` (her new password and the code): dark and German again.
+14. **F5.** Eva stays signed in (as in 190), and so does her appearance (it is in `localStorage`). Her name, photo, password and second factor are as they were at the start: the pretend server lives in the memory of the page.
 
 ## With a real server
 

@@ -8,7 +8,7 @@ This tutorial shows how to let the user type a value of a fixed shape, a phone n
 - check a whole value with a rule of the library (`iban`, `cardNumber`, `date`);
 - make a slot of your own (`definitions`), and put a part of your own after the field (`grd-input-addon`).
 
-A mask input is a text field of 150 with a mask: the label, the hint, the rules, the clear cross and Angular forms work as they do there. The tutorial is from the series about form controls (150–159); it is the application of 150 with another page.
+A mask input is a control of its own, built on the text field of 150: the label, the hint, the rules, the clear cross and Angular forms work as they do there. The tutorial is from the series about form controls (150–159); it is the application of 150 with another page.
 
 ```
 npm run tutorial 151
@@ -308,7 +308,7 @@ export class App {
 - **The field compares, it does not guess.** After every change the field compares the text with the one before and works out what was typed and what was removed, so the keyboard, a paste, a selection typed over and the input of an IME work the same. The caret stays where the user types, also in the middle of the text.
 - **Separators are optional.** A typed separator is a character that no slot takes, so it is dropped: `110 00` and `11000` give the same post code. A paste may carry the literals (`CZ65 0800 …`).
 - **Raw or masked.** `raw` (the default) is the value for a database or an API that stores the digits; `masked` is the value for one that stores the text (the IBAN), or for a rule that checks the text as it is shown (the date). Both forms are always there as signals (`rawValue()`, `maskedValue()`).
-- **It is a text field.** Everything of `grd-input` works: `startText`, `required`, `validators`, `clearable`, the message, `validate()` and `reset()`, and `ngModel` and `formControl` with the same rules on the control. The date pickers of 152 are mask inputs too.
+- **Built on the text field.** Everything of `grd-input` works: `startText`, `required`, `validators`, `clearable`, the message, `validate()` and `reset()`, and `ngModel` and `formControl` with the same rules on the control. The date pickers of 152 are built on the mask input too.
 - **`inputmode`**: a mask of digits only opens the numeric keyboard on a phone.
 
 ## What you get without writing any of it

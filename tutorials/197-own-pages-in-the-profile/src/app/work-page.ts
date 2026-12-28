@@ -5,6 +5,7 @@ import {
   GrdInput,
   type GrdProfileFailure,
   GrdProfileState,
+  GrdPropertyPageButtonsTemplate,
   GrdSelect,
   GrdSwitch,
   GrdTextarea,
@@ -26,7 +27,15 @@ import {
  */
 @Component({
   selector: 'app-work-page',
-  imports: [GrdButton, GrdDatePicker, GrdInput, GrdSelect, GrdSwitch, GrdTextarea],
+  imports: [
+    GrdButton,
+    GrdDatePicker,
+    GrdInput,
+    GrdPropertyPageButtonsTemplate,
+    GrdSelect,
+    GrdSwitch,
+    GrdTextarea,
+  ],
   template: `
     <form novalidate (submit)="save($event)">
       <section class="section">
@@ -70,7 +79,8 @@ import {
         }
       </section>
 
-      <div class="actions">
+      <!-- The buttons stand at the bottom of the page, always in view: the page scrolls above. -->
+      <ng-template grdPropertyPageButtons>
         <grd-button
           type="submit"
           label="Save"
@@ -84,11 +94,12 @@ import {
           [disabled]="!dirty() || state.busy()"
           (pressed)="revert()"
         />
-        <span class="status" role="status">{{ statusText() }}</span>
-      </div>
-      @if (error(); as text) {
-        <p class="error" role="alert">{{ text }}</p>
-      }
+        @if (error(); as text) {
+          <span class="error" role="alert">{{ text }}</span>
+        } @else {
+          <span role="status">{{ statusText() }}</span>
+        }
+      </ng-template>
     </form>
   `,
   styles: `
@@ -120,16 +131,7 @@ import {
       grid-template-columns: repeat(auto-fit, minmax(min(15em, 100%), 1fr));
       column-gap: 16px;
     }
-    .actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .status {
-      opacity: 0.88;
-    }
     .error {
-      margin: 0;
       color: var(--grd-danger-text);
       font-weight: 600;
     }
@@ -149,24 +151,18 @@ export class WorkPage {
    */
   private readonly profile = computed(() => this.state.profile() as TeamProfile | null);
 
-  // What the profile has, field by field. Every save gives a new profile (a save of the Profile tab
-  // too), but a computed whose value stays the same does not wake what reads it: the fields of the
-  // form below follow a field of the profile only when that field changed.
-  private readonly savedJobTitle = computed(() => this.profile()?.jobTitle ?? '');
-  private readonly savedDepartment = computed(() => this.profile()?.department ?? null);
-  private readonly savedAway = computed(() => this.profile()?.away ?? null, { equal: sameAway });
-
-  // The fields of the form. Each one starts from the profile and keeps what the user types; when
-  // its field of the profile changes (a save of this page), it takes the new value.
-  protected readonly jobTitle = linkedSignal(() => this.savedJobTitle());
-  protected readonly department = linkedSignal(() => this.savedDepartment());
-  protected readonly away = linkedSignal(() => this.savedAway() !== null);
-  protected readonly until = linkedSignal(() => this.savedAway()?.until ?? today());
-  protected readonly message = linkedSignal(() => this.savedAway()?.message ?? '');
+  // The fields of the form. Each one starts from its field of the profile and keeps what the user
+  // types; a save gives a new profile, and they start from it again.
+  protected readonly jobTitle = linkedSignal(() => this.profile()?.jobTitle ?? '');
+  protected readonly department = linkedSignal(() => this.profile()?.department ?? null);
+  protected readonly away = linkedSignal(() => !!this.profile()?.away);
+  protected readonly until = linkedSignal(() => this.profile()?.away?.until ?? today());
+  protected readonly message = linkedSignal(() => this.profile()?.away?.message ?? '');
 
   protected readonly saving = signal(false);
   protected readonly saved = signal(false);
-  protected readonly error = signal('');
+  /** Why the last save failed. It goes as soon as the user changes something. */
+  protected readonly error = linkedSignal({ source: () => this.patch(), computation: () => '' });
 
   /** What a save sends: the fields that differ from the profile, and nothing else. */
   private readonly patch = computed<TeamProfilePatch>(() => {
@@ -184,6 +180,7 @@ export class WorkPage {
     };
   });
 
+  /** Is there something to save? */
   protected readonly dirty = computed(() => Object.keys(this.patch()).length > 0);
 
   protected readonly statusText = computed(() => {
@@ -192,14 +189,25 @@ export class WorkPage {
     return this.saved() ? 'Saved.' : '';
   });
 
+  constructor() {
+    // The changes of this page wait for Save, so the profile has to know of them: it asks before
+    // they are lost, when the user chooses another tab or closes the window.
+    this.state.addForm({
+      dirty: this.dirty,
+      save: () => this.save(),
+      revert: () => this.revert(),
+    });
+  }
+
   /**
    * Save: the patch goes to `save` of the store as it is, with the fields of the application. The
    * answer of the store is then the profile of every page (and `saved` of the window gets it).
    * The call never throws: a refusal, or a store that failed, is `{ status: 'error' }`.
+   * `true` when the changes were saved. `false`: the user stays here, and the page says why.
    */
-  protected async save(event: Event): Promise<void> {
-    event.preventDefault();
-    if (!this.dirty() || this.state.busy()) return;
+  protected async save(event?: Event): Promise<boolean> {
+    event?.preventDefault();
+    if (!this.dirty() || this.state.busy()) return false;
     this.saving.set(true);
     this.saved.set(false);
     this.error.set('');
@@ -207,6 +215,7 @@ export class WorkPage {
     this.saving.set(false);
     if (result.status === 'ok') this.saved.set(true);
     else this.error.set(failureText(result));
+    return result.status === 'ok';
   }
 
   /** Revert: the fields as the profile has them. */
@@ -215,10 +224,9 @@ export class WorkPage {
     if (!profile) return;
     this.jobTitle.set(profile.jobTitle);
     this.department.set(profile.department);
-    this.away.set(profile.away != null);
+    this.away.set(!!profile.away);
     this.until.set(profile.away?.until ?? today());
     this.message.set(profile.away?.message ?? '');
-    this.error.set('');
   }
 }
 

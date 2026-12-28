@@ -10,7 +10,7 @@ import { GrdAuth, GrdLogin, grdUserName } from '@gridify/studio';
   selector: 'app-sign-in',
   imports: [GrdLogin, RouterLink],
   template: `
-    @if (auth.user(); as user) {
+    @if (auth.isAuthenticated() && auth.user(); as user) {
       <!-- Somebody is signed in already: no form, only a way on. -->
       <p class="done">You are signed in as {{ nameOf(user) }}.</p>
       <p class="done">Go to the <a routerLink="/orders">orders</a>.</p>

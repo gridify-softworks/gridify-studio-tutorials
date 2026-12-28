@@ -95,6 +95,8 @@ export class ConsoleTool {
       this.engine.openComponentTab({
         tag: 'settings',
         title: 'settings.yaml',
+        // The icon of a document of the layout: a tab opened from code has the icon of a component.
+        icon: 'grd:document',
         componentKey: 'settings',
       });
     }

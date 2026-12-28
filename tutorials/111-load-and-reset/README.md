@@ -75,7 +75,7 @@ Two more buttons at the end of the menu bar. The Save button of 110 is now just 
 `loadLayout()` returns `false` when there is nothing to load, and then changes nothing:
 
 ```ts
-/** Puts the saved layout in place of the one on the screen, as F5 does, but without reloading the page. */
+/** Puts the saved layout in place of the one on the screen, without reloading the page: a tab that both have stays with its component. */
 protected load(): void {
   if (!this.engine().loadLayout()) this.tell('Nothing is saved yet: there is nothing to load');
 }
@@ -168,8 +168,8 @@ protected tell(text: string): void {
 1. **Start the application.** The status bar already says _The default layout is shown (Save keeps it)_: nothing is saved yet, so the engine started from its default layout, and it said so.
 2. **Load is disabled**, and so is **File › Load saved layout**: nothing is saved yet, there is nothing to load.
 3. **File › Add component, File › Add HTML, Save.** _Saved (10:41:07)._ Load is enabled now.
-4. **File › Add HTML, then Load.** The two saved tabs are back and the third is gone, without a reload. _The saved layout is loaded._
-5. **Reset.** Only the shell and the empty document area. **Load** brings the two tabs back: Reset did not touch what is saved.
+4. **Click the counter three times, File › Add HTML, then Load.** The third tab is gone, without a reload, the saved HTML tab is back, and the counter still says _Clicked 3 times_: the saved layout has it too, so its component stays. _The saved layout is loaded._
+5. **Reset.** Only the shell and the empty document area. **Load** brings the two tabs back: Reset did not touch what is saved. The counter says _Clicked 0 times_ now: Reset closed it, so Load made it again.
 6. **Drag the edge of the shell** to the right, click **Save**, then **Load**. The shell is 260 px wide again. **F5** shows the same: the width of the shell was never saved.
 7. **F5.** The status bar says _The saved layout is loaded_: at the start the engine loaded the saved layout, and told it. Load is enabled at once: a layout is saved.
 8. **Reset, Save, F5.** Now the default layout is what is saved.
@@ -279,7 +279,7 @@ export class App implements AfterViewInit {
     this.tell('Saved');
   }
 
-  /** Puts the saved layout in place of the one on the screen, as F5 does, but without reloading the page. */
+  /** Puts the saved layout in place of the one on the screen, without reloading the page: a tab that both have stays with its component. */
   protected load(): void {
     if (!this.engine().loadLayout()) this.tell('Nothing is saved yet: there is nothing to load');
   }
@@ -327,8 +327,8 @@ export class App implements AfterViewInit {
 
 ## How it fits together
 
-- **`loadLayout()` does what F5 does, without the reload.** It reads the layout under the key and puts it in place of the one on the screen: every tab on the screen is closed (`tabClosed` with `reason: 'layout'`, nobody is asked), the saved tabs come back, their components are created anew. It returns `false` and changes nothing when nothing is saved, when the saved layout has another version, or when the key is `null`. It saves nothing.
-- **`resetLayout()` shows the default layout**, the `defaultLayout` input (the empty document area when there is none). The tabs on the screen are closed the same way. It is saved only with automatic saving on (015); here the saved layout stays as it was, so Load and F5 bring it back.
+- **`loadLayout()` puts the saved layout on the screen, without a reload.** It reads the layout under the key and puts it in place of the one on the screen. A tab that is on the screen and in the saved layout too stays with its component (the counter keeps its clicks); the other tabs on the screen are closed (`tabClosed` with `reason: 'layout'`, nobody is asked), and the saved tabs that were not there come back with new components (a tab of plain HTML is always made again). `loadLayout({recreate: true})` makes every tab again, exactly as F5 does. It returns `false` and changes nothing when nothing is saved, when the saved layout has another version, or when the key is `null`. It saves nothing.
+- **`resetLayout()` shows the default layout**, the `defaultLayout` input (the empty document area when there is none). The tabs on the screen are closed the same way, except those that the default layout has too (here it has none in the core, so all of them close). It is saved only with automatic saving on (015); here the saved layout stays as it was, so Load and F5 bring it back.
 - **The start is a load or a reset.** When the engine starts, it loads the layout under its key; when there is none, it resets. The outputs are connected before that, so the application hears `layoutLoaded` or `layoutReset` from the start too: that is the first text of the status bar.
 - **The shell is not saved.** A saved layout has only the dockable core, the part that the user arranges. On a load, the engine builds the layout from the default layout (the shell, exactly as the application defines it now) and puts the saved core into its place. The shell belongs to the application, not to the user: when a new version of the application changes its frame (a new bar, another width, a panel less), the users get the new frame, and their own arrangement of the tabs inside it stays. The price is that what the user does to the shell itself, here the width, is not kept.
 - **`hasSavedLayout()` asks before a load**: `true` when there is a saved layout that `loadLayout()` would load (under the key, of the version the engine knows), `false` otherwise and always with the key `null`. It reads the storage each time it is asked, so an application asks when it needs to know (at the start, after a save), not in a template.
@@ -336,7 +336,7 @@ export class App implements AfterViewInit {
 
 ## What you get without writing any of it
 
-- **A clean swap.** The components of the old layout are destroyed before the new ones are made, the ids are new, nothing of the old layout is left on the screen.
+- **A clean swap.** The tabs that the new layout does not have go, and their components are destroyed before the new ones are made; a tab that it has too keeps its id and its component. Nothing else of the old layout is left on the screen.
 - **A load that fails leaves the screen alone.** A saved text that is not a layout, or a layout of another version, is not loaded: `loadLayout()` returns `false` and the layout on the screen stays as it was.
 - **The frame of a new version.** Change the width of the shell in `LAYOUT` to `'320px'` and reload: the saved tabs are back, in the new frame.
 
@@ -353,11 +353,10 @@ The quick way: `npm run tutorial:eject 111 path/to/new-folder` in the root of th
 
    Accept the defaults for any other question.
 
-2. Install the library. While Gridify is not on npm, the library is the package `dist/studio-community` of the repository, packed into a file (see step 2 of 010, also about the `.npmrc`):
+2. Install the library from npm (see step 2 of 010, also about the `.npmrc`):
 
    ```
-   npm pack path/to/gridify/dist/studio-community
-   npm i ./gridify-studio-0.0.0.tgz
+   npm install @gridify/studio
    ```
 
 3. In `angular.json`, raise the `initial` budget of the production build (`maximumWarning: 1MB`, `maximumError: 2MB`; the starter budget of 500 kB is too small for the library).

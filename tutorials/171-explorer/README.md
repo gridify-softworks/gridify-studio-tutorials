@@ -278,9 +278,12 @@ import { type FileNode, Files } from './files';
     />
   `,
   styles: `
+    /* Some room around the explorer, so that its bar does not touch the edges of the panel. */
     :host {
       display: block;
+      box-sizing: border-box;
       height: 100%;
+      padding: 8px;
     }
   `,
 })

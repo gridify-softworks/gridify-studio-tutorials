@@ -83,8 +83,12 @@ export class SessionPanel {
     this.log.write('The server forgot the session. Nothing shows until a request or a refresh.');
   }
 
-  /** What GrdAuth does by itself when the time of a session is up and it cannot be refreshed. */
+  /**
+   * What GrdAuth does by itself when the time of a session is up and it cannot be refreshed. The
+   * pretend server forgets the session too, as a real server does when its time is up.
+   */
   protected endNow(): void {
+    demoServer.expireSession();
     this.auth.expire('timeout');
   }
 

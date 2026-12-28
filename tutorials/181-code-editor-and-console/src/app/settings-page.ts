@@ -1,5 +1,5 @@
 import { afterRenderEffect, Component, computed, inject, viewChild } from '@angular/core';
-import { GrdCodeEditor, GrdCodeGutterEndTemplate, type GrdCodeMark } from '@gridify/studio';
+import { GrdCodeEditor, GrdCodeGutterStartTemplate, type GrdCodeMark } from '@gridify/studio';
 import type { Problem } from './settings';
 import { Workspace } from './workspace';
 
@@ -9,7 +9,7 @@ const COLORS = { error: 'var(--grd-danger-text)', warning: 'var(--grd-warning-te
 /** A document: settings.yaml in a code editor, with its problems marked, and a status line under it. */
 @Component({
   selector: 'app-settings-page',
-  imports: [GrdCodeEditor, GrdCodeGutterEndTemplate],
+  imports: [GrdCodeEditor, GrdCodeGutterStartTemplate],
   template: `
     <!-- [(value)]: the editor shows the text of the workspace, and writes into it what the user types. -->
     <grd-code-editor
@@ -19,11 +19,15 @@ const COLORS = { error: 'var(--grd-danger-text)', warning: 'var(--grd-warning-te
       [marks]="marks()"
       [focusFrame]="false"
     >
-      <!-- After the number of a line: a dot when the line has a problem, with the problem as its tooltip. -->
-      <ng-template grdCodeGutterEnd let-line>
-        @if (problemAt(line); as problem) {
-          <span class="dot" [class]="problem.severity" [title]="problem.message">●</span>
-        }
+      <!-- Before the number of a line, where most editors keep their marks: a box of the same
+           width on every line, so the numbers stay in line, and in it a dot when the line has a
+           problem, with the problem as its tooltip. -->
+      <ng-template grdCodeGutterStart let-line>
+        <span class="mark">
+          @if (problemAt(line); as problem) {
+            <span class="dot" [class]="problem.severity" [title]="problem.message">●</span>
+          }
+        </span>
       </ng-template>
     </grd-code-editor>
 
@@ -42,6 +46,11 @@ const COLORS = { error: 'var(--grd-danger-text)', warning: 'var(--grd-warning-te
     grd-code-editor {
       flex: 1;
       min-height: 0;
+    }
+    .mark {
+      flex: none;
+      width: 12px;
+      text-align: center;
     }
     .dot {
       font-size: 10px;

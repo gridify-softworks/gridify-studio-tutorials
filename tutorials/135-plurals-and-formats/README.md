@@ -102,7 +102,7 @@ A language registered by the application is a language like the others: the sele
 ```
 
 - **Zero** is a number like the others: English and German say _0 files_, _0 Dateien_ (`other`), French says _0 fichier_ (`one`). A text of its own for nothing at all (_No files_) is a plain condition in the code; the category `zero` of `GrdPluralForms` is only for the languages whose rules have it (Latvian, Arabic, Welsh).
-- **More parameters** go next to `count`. Only `count` picks the form; a text such as the name of a folder is put in as it is, and a translation can move it where its language wants it (_Invoicesから5個のファイルを削除しますか？_):
+- **More parameters** go next to `count`. The name `count` is fixed: only the parameter called `count` picks the form. A parameter with any other name is only put into the text, even a number, and without `count` the form is always `other` (`tx('{n} files', { n: 1 })` gives _1 files_). A text such as the name of a folder is put in as it is, and a translation can move it where its language wants it (_Invoicesから5個のファイルを削除しますか？_):
 
 ```ts
   /** Two parameters: the number picks the form, the name of the folder is put in as it is. */
@@ -157,11 +157,49 @@ The browser formats them, with `Intl` and the language of the screen. `src/app/f
 
 - **Money**: the currency is a fact of the data, not of the language. A price in euros is written `€1,234.50` in English and `1.234,50 €` in German, but it stays euros.
 - **Dates and times** are shown in UTC here (`timeZone: 'UTC'`), so the tutorial shows the same time everywhere. An application leaves `timeZone` out and shows the time of the user.
-- **A relative time** (_yesterday_, _in 3 hours_) is `Intl.RelativeTimeFormat`; the library has no helper of its own for it.
+- **A relative time** (_yesterday_, _in 3 hours_) is `Intl.RelativeTimeFormat` (the library writes it too, with `grdFormatRelativeTime`: Step 6).
 - **A size of a file** is `grdFormatBytes(bytes, language)` of the library, the one the upload uses (`2.5 MB`, `2,5 MB`).
 - **Sorting names** by `Intl.Collator`: German, like English, sorts _Č_ as _C_ and _Š_ as _S_ (_Čapek, Chalupa, Cibulka_); Czech, which this tutorial does not offer, puts _Č_ after _C_ and _Ch_ after _H_. `sort()` without a comparison sorts by the codes of the letters and puts _Č_ and _Š_ after _Z_.
 
-### Step 6: run it
+### Step 6: the same with the library
+
+The library has these formatters built in. `grdFormatNumber`, `grdFormatDate`, `grdFormatRelativeTime` and `grdCompare` (from `@gridify/studio`) take the language that is selected and read it, so a `computed` that calls them is written again after a switch, and they keep one formatter for each language and options themselves. The options are those of `Intl`, so the currency stays a fact of the data. The rows of `formats.ts` could be written without the `computed` of formatters:
+
+```ts
+  protected readonly rows = computed(() => [
+    { label: tx('A large number'), value: grdFormatNumber(AMOUNT) },
+    {
+      label: tx('Money (euros)'),
+      value: grdFormatNumber(PRICE, { style: 'currency', currency: 'EUR' }),
+    },
+    {
+      label: tx('A share'),
+      value: grdFormatNumber(SHARE, { style: 'percent', maximumFractionDigits: 1 }),
+    },
+    { label: tx('Date'), value: grdFormatDate(WHEN, { dateStyle: 'full', timeZone: 'UTC' }) },
+    { label: tx('Time'), value: grdFormatDate(WHEN, { timeStyle: 'short', timeZone: 'UTC' }) },
+    { label: tx('A day ago'), value: grdFormatRelativeTime(-1, 'day', { numeric: 'auto' }) },
+    { label: tx('In three hours'), value: grdFormatRelativeTime(3, 'hour', { numeric: 'auto' }) },
+    { label: tx('File size'), value: grdFormatBytes(SIZE, this.i18n.language()) },
+    { label: tx('Names by the language'), value: [...NAMES].sort(grdCompare()).join(', ') },
+    { label: tx('Names by the codes of the letters'), value: [...NAMES].sort().join(', ') },
+  ]);
+```
+
+In a template, the pipes `grdNumber`, `grdDate` and `grdRelativeTime` do the same (the component imports `GrdNumberPipe`, `GrdDatePipe` and `GrdRelativeTimePipe`):
+
+```html
+<td>{{ price | grdNumber: { style: 'currency', currency: 'EUR' } }}</td>
+<td>{{ when | grdDate: { dateStyle: 'full', timeZone: 'UTC' } }}</td>
+<td>{{ -1 | grdRelativeTime: 'day' : { numeric: 'auto' } }}</td>
+```
+
+- **Not the pipes of Angular**: `number`, `currency` and `date` of Angular write in `LOCALE_ID`, which is fixed when the application starts and needs the data of every language (`registerLocaleData`), so a switch of the language select does not reach them.
+- **Nothing to show** (`null`, `undefined`, an invalid date) gives an empty text, so a template needs no condition for it.
+- **A language that the code names** (a report that is always German) takes the formatter itself, made once and kept: `grdNumberFormat('de', { style: 'currency', currency: 'EUR' }).format(PRICE)`, `grdDateTimeFormat`, `grdRelativeTimeFormat`, `grdCollator`.
+- The project of this tutorial keeps `Intl` itself (Step 5), to show what the library does for you.
+
+### Step 7: run it
 
 ```
 npm run tutorial 135
@@ -531,7 +569,7 @@ Write the forms each language has, and check them with `grdDev.checkLang()` in t
 
 ### Formats come from the browser
 
-`Intl` knows how every language writes numbers, money, dates and times, and how it sorts. It needs the language (`i18n.language()`) and the options, and gives the text. Making a formatter is slow, so keep one per language and options, as the `computed` of `formats.ts` does; `toLocaleString(language)` on every number of a long list may make one for every call.
+`Intl` knows how every language writes numbers, money, dates and times, and how it sorts. It needs the language (`i18n.language()`) and the options, and gives the text. Making a formatter is slow, so keep one per language and options, as the `computed` of `formats.ts` does; `toLocaleString(language)` on every number of a long list may make one for every call. The functions of the library (`grdFormatNumber` and the others, Step 6) keep them for you, and read the language themselves.
 
 The formats of the library itself follow the same language: `grdFormatBytes` (`2.5 MB`, `2,5 MB`) and the number in a spinner (_1,5_ in the field of **Hours worked** in German and French).
 
@@ -543,6 +581,7 @@ The language select offers every language that has a dictionary, so `register('f
 
 - **Plural forms** chosen by the rules of each language, with the right form for decimals and large numbers, and a fallback to `other`.
 - **Numbers inside texts** written the way the language writes them.
+- **Numbers, dates and names in the selected language** from the library when you want them (`grdFormatNumber`, `grdFormatDate`, `grdFormatRelativeTime`, `grdCompare` and the pipes `grdNumber`, `grdDate`, `grdRelativeTime`), each formatter made once.
 - **Every text a signal**: `t()`, `tx()` in a `computed`, the titles of tabs and the labels of menus follow the language without a reload, and the engine finds the titles of saved tabs again by their tags.
 - **A language of the application only** (French) offered by the header, kept after F5 and set on `<html lang>`.
 - **A check of the dictionaries** in development (`grdDev.checkLang()`).
@@ -560,11 +599,10 @@ The quick way: `npm run tutorial:eject 135 path/to/new-folder` in the root of th
 
    Accept the defaults for any other question.
 
-2. Install the library. While Gridify is not on npm, the library is the package `dist/studio-community` of the repository, packed into a file (see step 2 of 010, also about the `.npmrc`):
+2. Install the library from npm (see step 2 of 010, also about the `.npmrc`):
 
    ```
-   npm pack path/to/gridify/dist/studio-community
-   npm i ./gridify-studio-0.0.0.tgz
+   npm install @gridify/studio
    ```
 
 3. In `angular.json`, raise the `initial` budget of the production build (`maximumWarning: 1MB`, `maximumError: 2MB`; the starter budget of 500 kB is too small for the library).

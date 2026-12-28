@@ -125,7 +125,6 @@ import {
   GrdGrid,
   GrdGridArrayDataSource,
   GrdSwitch,
-  tkx,
   type GrdGridCellEdit,
   type GrdGridColumnDef,
   type GrdGridPaste,
@@ -247,9 +246,11 @@ export class App {
     { field: 'active', header: 'Active', type: 'boolean', sortable: true, editable: true },
   ];
 
-  protected readonly source = new GrdGridArrayDataSource<Person>(makePeople(500), {
+  /** 500 made-up people, the rows of the source. */
+  private readonly people = makePeople(500);
+
+  protected readonly source = new GrdGridArrayDataSource<Person>(this.people, {
     getRowId: (person) => person.id,
-    i18n: { text: tkx },
   });
 
   /** Ctrl+C starts with a row of the titles of the columns. */

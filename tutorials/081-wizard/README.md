@@ -4,6 +4,7 @@ This tutorial shows a wizard (`grd-wizard`): a long task cut into steps that the
 
 - write the steps between the tags of the wizard (`grd-wizard-step`), each with its label, heading and description;
 - keep the user on a step until its form is in order (`[valid]`), with a reactive form for each step;
+- stop a move to another step and ask the user first (`(stepChanging)`), here when the company is a customer already;
 - do what Finish means yourself (`(finishedChange)`): the wizard saves nothing;
 - show your own panel at the end (`grdWizardDone`), with buttons that go on, and start again (`reset()`);
 - open the wizard as a document of the engine, and go back to the list from it (`GrdTabContext`).
@@ -24,12 +25,13 @@ Open http://localhost:30081 and press **New customer…**.
 - **A valid step** lets the user go on. A step that is not valid keeps Continue greyed out.
 - **Finish** is the Continue of the last step. The wizard then shows the panel of the end instead of the steps.
 - **All the steps are alive all the time**, only the current one is shown: what was typed stays when the user goes back and forth.
+- **A move that can be stopped.** Before the wizard goes to another step, it tells the page, and the page can keep it where it is.
 
 ## Step by step
 
 ### Step 1: the customers
 
-`src/app/customers.ts` has the list of the customers and a small function that shows a tab by its tag (or opens it):
+`src/app/customers.ts` has the list of the customers (with `has`, which says whether a company is in the list already: step 5 asks it) and a small function that shows a tab by its tag (or opens it):
 
 ```ts
 import { Injectable, signal } from '@angular/core';
@@ -69,6 +71,12 @@ export class Customers {
 
   add(customer: Customer): void {
     this.list.update((list) => [...list, customer]);
+  }
+
+  /** Is a company of this name in the list already? Small and capital letters are the same. */
+  has(company: string): boolean {
+    const name = company.trim().toLowerCase();
+    return this.list().some((customer) => customer.company.toLowerCase() === name);
   }
 }
 
@@ -110,7 +118,13 @@ A component in a tab gets a `GrdTabContext` from the engine; its `engine` is the
 
 <!-- prettier-ignore -->
 ```html
-<grd-wizard [finished]="finished()" (finishedChange)="onFinished($event)">
+<!-- (stepChanging) comes before every move to another step: the page can stop it. -->
+<grd-wizard
+  [(step)]="step"
+  [finished]="finished()"
+  (finishedChange)="onFinished($event)"
+  (stepChanging)="onStepChanging($event)"
+>
   <!-- Step 1. [valid]: Continue is greyed out until the form of the step is in order. -->
   <grd-wizard-step
     label="Company"
@@ -168,6 +182,7 @@ A component in a tab gets a `GrdTabContext` from the engine; its `engine` is the
 - **`[formGroup]` on the step** binds its fields to the form of the step (`formControlName`), and **`[valid]="company.valid"`** says whether the step is in order: Continue is greyed out until it is.
 - **The last step** shows what was typed, so the user can check it; its Continue is called **Finish**.
 - **`grdWizardDone`** marks the content that the wizard shows when it is finished, instead of its own panel _Done!_ (`doneHeading` and `doneText` would set the texts of that one).
+- **`[(step)]` and `(stepChanging)`** are for step 5: the page asks before the wizard goes on with a company that is a customer already.
 
 ### Step 4: the forms, and Finish
 
@@ -215,7 +230,43 @@ protected again(): void {
 - **`(finishedChange)`** says that Finish was pressed (`true`) or the wizard started again (`false`). The wizard does not send or save anything: the page adds the customer itself.
 - **`reset()`** takes the wizard back to its first step and forgets how far the user has been; the forms are emptied by `reset()` of their own.
 
-### Step 5: the layout
+### Step 5: a company that is a customer already
+
+`[valid]` says only yes or no. Some things need a question instead: a company that is in the list already may be a slip, or a second branch of the same firm. Before the wizard goes to another step, it tells the page with **`(stepChanging)`**, and the page can stop the move:
+
+```ts
+/**
+ * Before the wizard goes to another step. Forward from the company: a company that is a customer
+ * already is added again only when the user says so.
+ */
+protected onStepChanging(event: GrdChangingEvent<number>): void {
+  const name = this.company.getRawValue().name;
+  if (event.from !== 0 || event.to < 1 || !this.customers.has(name)) return;
+  // The handler cannot wait for the answer: the move is stopped now, and made after a yes.
+  event.cancel();
+  void this.box
+    .confirm(`${name} is a customer already. Add it again?`, {
+      confirmLabel: 'Add it again',
+      cancelLabel: 'Change the name',
+    })
+    .then((yes) => {
+      if (yes) this.step.set(event.to);
+    });
+}
+```
+
+- **The event** says the step the wizard is on (`from`, from 0), the step it would go to (`to`), and who moves it (`source`: `user` for Back, Continue and the circles, `api` for `next()`, `back()`, `goTo()` and `reset()`). It comes only for a move that the rules allow: a step that is not valid has kept the wizard where it is already, and Finish is no move.
+- **`event.cancel()`** keeps the wizard on its step. Here it stops a move forward from the first step (`from` is 0, `to` is more) when the company is in the list (`has` of `Customers`, step 1).
+- **The handler cannot wait.** The wizard decides as soon as the handler returns, so a question to the user stops the move first, and the page makes the move itself after a yes: it writes the step (`step.set(event.to)`). The wizard never asks about a step that the page writes, so the question does not come twice. That is why the wizard binds `[(step)]` to a signal of the page:
+
+```ts
+/** The current step, from 0. The wizard moves it, and so does the page after a yes. */
+protected readonly step = signal(0);
+```
+
+- **`GrdMessageBox`** is the service of the message boxes (070 shows them): `private readonly box = inject(GrdMessageBox);`. `confirm` shows a question with two buttons and answers `true` for _Add it again_; _Change the name_, Esc and the cross answer `false`, and the user stays on the first step.
+
+### Step 6: the layout
 
 `src/app/app.ts` registers the two documents. The menu opens the wizard too:
 
@@ -236,7 +287,7 @@ protected readonly menus: GrdMenu[] = [
 ];
 ```
 
-### Step 6: run it
+### Step 7: run it
 
 ```
 npm run tutorial 081
@@ -245,13 +296,14 @@ npm run tutorial 081
 ## Try it
 
 1. **The first step.** Press **New customer…**: a tab _New customer_ opens. **Continue** is grey: the company has no name yet.
-2. **Valid.** Type `Fabrikam`, choose _Germany_: Continue works now. Press it.
-3. **A wrong e-mail.** Type a name, and `lukas@` as the e-mail: Continue is grey again. Make it `lukas@fabrikam.example`.
-4. **Back and forth.** Press **Back**, or the circle _Company_: the company is as you left it. Go on again with Continue, or the circle _Contact_ (a circle of a step that was reached is a button).
-5. **Check and Finish.** The last step shows what you typed. Press **Finish**: the circles are all ticked, and the panel of the end says _Fabrikam is a customer now._
-6. **Show the list.** The list has Fabrikam at the end, and its tab is shown. The wizard tab stays: **File › New customer…** shows it again.
-7. **Add another.** The wizard starts again at the first step, with empty fields.
-8. **Leave in the middle.** Fill in a step, switch to the tab _Customers_ and back: the wizard is where you left it.
+2. **Valid.** Type `Contoso`, choose _United States_: Continue works now.
+3. **A customer already.** Press Continue: Contoso is in the list, so the wizard asks first. **Change the name** keeps you on the first step; **Add it again** would go on. Make the company `Fabrikam`, choose _Germany_ and press Continue: a new company goes on without a question.
+4. **A wrong e-mail.** Type a name, and `lukas@` as the e-mail: Continue is grey again. Make it `lukas@fabrikam.example`.
+5. **Back and forth.** Press **Back**, or the circle _Company_: the company is as you left it. Go on again with Continue, or the circle _Contact_ (a circle of a step that was reached is a button).
+6. **Check and Finish.** The last step shows what you typed. Press **Finish**: the circles are all ticked, and the panel of the end says _Fabrikam is a customer now._
+7. **Show the list.** The list has Fabrikam at the end, and its tab is shown. The wizard tab stays: **File › New customer…** shows it again.
+8. **Add another.** The wizard starts again at the first step, with empty fields.
+9. **Leave in the middle.** Fill in a step, switch to the tab _Customers_ and back: the wizard is where you left it.
 
 ## More
 

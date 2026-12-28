@@ -1,6 +1,8 @@
 // A tutorial as an Angular project of its own: `npm run tutorial:eject 130 ../my-languages` writes into the folder (it must be empty or new) a complete application, the one `ng new` makes,
 // with the code of the tutorial: package.json, angular.json (one project, on http://localhost:4200), tsconfig.json, tsconfig.app.json, .gitignore, .editorconfig, .npmrc, the Prettier settings
-// of the tutorials, src, public, the README and the license agreement of this repository (LICENSE.md). Then `npm i` and `ng serve` (or `npm start`) in that folder.
+// of the tutorials, src, public, the README and the license agreement of this repository (LICENSE.md), and what runs beside the application (the Keycloak of 200: compose.yaml and keycloak/, and
+// the server of its orders: server/).
+// Then `npm i` and `ng serve` (or `npm start`) in that folder.
 //
 // The library: `@gridify/studio` in the version of this library (`^x.y.z`), from npm. `--library <spec>` takes another one: a version (`--library ^1.2.0`), or a package folder or file
 // (`--library dist/studio-community`, `--library ./gridify-studio-1.0.0.tgz`): a folder is packed by npm into the new project, a file is copied there, and the project installs it from there.
@@ -10,7 +12,7 @@
 import {cpSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {basename, dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {findTutorials, formatJson, formatList, libraryInto, listTutorials, TUTORIALS} from './tutorials-workspace.mjs';
+import {findTutorials, formatJson, formatList, libraryInto, listTutorials, TUTORIAL_EXTRAS, TUTORIAL_PROXY, TUTORIAL_SERVER_PACKAGES, TUTORIALS} from './tutorials-workspace.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -63,6 +65,7 @@ const versionOf = name => rootPackage.dependencies?.[name] ?? rootPackage.devDep
 const short = tutorial.folder.replace(/^\d{3}-/, '');
 const styles = project.architect.build.options.styles.map(style => style.replace(`${TUTORIALS}/${tutorial.folder}/`, ''));
 const usesPrimeIcons = styles.some(style => style.includes('primeicons'));
+const hasServer = existsSync(join(root, TUTORIALS, tutorial.folder, 'server'));
 
 const pick = names => Object.fromEntries(names.filter(name => versionOf(name)).map(name => [name, versionOf(name)]));
 const packageJson = {
@@ -73,6 +76,7 @@ const packageJson = {
     dependencies: {
         ...pick(['@angular/common', '@angular/compiler', '@angular/core', '@angular/forms', '@angular/platform-browser', '@angular/router']),
         '@gridify/studio': studio,
+        ...(hasServer ? pick(TUTORIAL_SERVER_PACKAGES) : {}),
         ...(usesPrimeIcons ? pick(['primeicons']) : {}),
         ...pick(['rxjs', 'tslib']),
     },
@@ -104,6 +108,7 @@ const angularJson = {
                 },
                 serve: {
                     builder: '@angular/build:dev-server',
+                    ...(tutorial.proxy ? {options: {proxyConfig: TUTORIAL_PROXY}} : {}),
                     configurations: {production: {buildTarget: `${short}:build:production`}, development: {buildTarget: `${short}:build:development`}},
                     defaultConfiguration: 'development',
                 },
@@ -182,6 +187,7 @@ legacy-peer-deps=true
 const tutorialDir = join(root, TUTORIALS, tutorial.folder);
 cpSync(join(tutorialDir, 'src'), join(dir, 'src'), {recursive: true});
 if (existsSync(join(tutorialDir, 'public'))) cpSync(join(tutorialDir, 'public'), join(dir, 'public'), {recursive: true});
+for (const extra of TUTORIAL_EXTRAS) if (existsSync(join(tutorialDir, extra))) cpSync(join(tutorialDir, extra), join(dir, extra), {recursive: true});
 cpSync(join(root, TUTORIALS, '.prettierrc.json'), join(dir, '.prettierrc.json'));
 const readme = readFileSync(join(tutorialDir, 'README.md'), 'utf8');
 const note = `> Made from the tutorial \`${tutorial.folder}\` of Gridify by \`npm run tutorial:eject\`. Run it here with \`npm i\` and then \`ng serve\` (or \`npm start\`): http://localhost:4200. Where the text below says \`npm run tutorial ${tutorial.number}\` and http://localhost:${tutorial.port}, that is the workspace of the tutorials.\n\n`;
@@ -199,3 +205,4 @@ console.log(`tutorial:eject: ${tutorial.folder} -> ${dir}
   @gridify/studio: ${studio}${studio === '^0.0.0' ? '  (this version is not on npm: give the package with --library, e.g. -- --library dist/studio-community after npm run build:studio:community)' : ''}
   Next: cd "${dir}"  then  npm i  and  ng serve  (http://localhost:4200)`);
 if (basename(dir) !== short) console.log(`  (the project inside is called ${short})`);
+if (existsSync(join(dir, 'compose.yaml'))) console.log(`  Beside it, in that folder: docker compose up${hasServer ? ', and the server in server/' : ''} (see its README).`);

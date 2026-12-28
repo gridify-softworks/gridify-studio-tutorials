@@ -2,6 +2,8 @@
 
 Small Angular 21 applications that use Gridify (`@gridify/studio`), from the very basics on, each with a README that explains it step by step (`tutorials/README.md` lists them). They are the projects of one Angular workspace: one `npm i` for all of them. You need Node.js in a version that Angular 21 supports (20.19 or newer, 22.12 or newer, or 24).
 
+[The tutorials as videos](https://www.youtube.com/playlist?list=PLDxo4P7ABZrw) · [Website](https://gridify.dev) · [Playground](https://gridify.dev/playground/) · [Gridify Designer](https://gridify.dev/designer/) · [npm](https://www.npmjs.com/package/@gridify/studio)
+
 ```
 npm i
 npm run tutorials

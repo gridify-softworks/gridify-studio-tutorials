@@ -113,9 +113,25 @@ A bar marked with `*grdWindowBar` stays in the template of `App`, and every popo
 
 A window has tags: `grd:main` or `grd:popout` (the kind of the window) and the tags of all its tabs. A mask is matched against them: `*` is every window, and `grd:popout&doc*` is a popout window that also has a tab whose tag starts with `doc` (`&` means "and"). A bar without `showForTags` stays in the main window only, as it always was. `let win` is the window of the copy: the toolbar tells its handler which window was pressed.
 
+**The star and `let win`, if Angular is new to you.** The star is Angular's own syntax: it makes the bar a template, something that can be drawn more than once. Here it is drawn once in the main window and once more in every popout window. What stands after `=` is not a value that you give to the directive, but a name for something that the directive gives you: `let win` names the window that the copy is drawn in (a `GrdWindowRef`), the way `let item` in `*ngFor="let item of items"` names the item. Angular reads the toolbar above as:
+
+```html
+<ng-template grdWindowBar let-win>
+  <grd-toolbar [items]="toolbarItems" (action)="onToolbar($event, win)" />
+</ng-template>
+```
+
+| Bar        | Written                   | Why                                                                                                                  |
+| ---------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Menu bar   | `*grdWindowBar`           | It is the same in every window, so it does not need to know its window.                                              |
+| Toolbar    | `*grdWindowBar="let win"` | _Back to the main window_ closes the window it was pressed in: `onToolbar($event, win)` calls `closeWindow(win.id)`. |
+| Status bar | `*grdWindowBar="let win"` | Every window shows its own state (_Window 2_): `statusOf(win)`.                                                      |
+
+The name is yours (`let w` works as well). The one value that the directive takes is `place`, written after the `let`: `*grdWindowBar="let win; place: 'bottom'"` puts the copy under the engine of a popout window whatever its place in the page, and `'top'` above it. `showForTags` is an input of the bar itself (`grd-menu-bar`, `grd-toolbar`), not of `*grdWindowBar`.
+
 ### Step 4: commands on the API
 
-The **Window** menu opens the active document in a new window, and the block `grd:windows` of the engine lists the windows, with **Return all windows** at its end:
+The **Window** menu opens the active document in a new window (at once, or after 6 seconds to show a window that the browser blocks), and the block `grd:windows` of the engine lists the windows, with **Return all windows** at its end:
 
 ```ts
 {
@@ -126,6 +142,11 @@ The **Window** menu opens the active document in a new window, and the block `gr
       label: '&Open the document in a new window',
       enabled: this.activeDocument() !== null,
       run: () => this.popout(),
+    },
+    {
+      label: 'Open the document in a new window &after 6 seconds',
+      enabled: this.activeDocument() !== null,
+      run: () => this.popoutLater(),
     },
     { separator: true },
     // The block of the engine: the main window, the popout windows, and Return all windows.
@@ -141,6 +162,15 @@ A browser opens a window only in a gesture of the user: a click, a key. So `popo
 private popout(): void {
   const active = this.activeDocument();
   if (active) this.engine()?.api.popout(active.tabId);
+}
+```
+
+The second command calls the same method from a timer, 6 seconds later. The gesture is over by then, so the browser blocks the window (_Try it_, step 8):
+
+```ts
+/** The same, 6 seconds later from a timer: the gesture is over by then, so the browser blocks the window. */
+private popoutLater(): void {
+  setTimeout(() => this.popout(), 6000);
 }
 ```
 
@@ -250,7 +280,7 @@ Your own application, made by these steps, runs with `ng serve` in its folder, o
 5. **A window with a tool only.** Open the menu of the tab _Window log_ and choose **Open in a new window**. Window 3 has the menu bar and the status bar, but no toolbar: it has no document (`grd:popout&doc*`). The log goes on in it.
 6. **Back to the main window.** In the toolbar of Window 2, press **Back to the main window**. The window closes, _Counter_ and _Keys_ come home, and the log says `popoutClosed popout-1 (api)` after the two moves. The counter still says _Clicked 3 times_.
 7. **Return all windows.** **Window › Return all windows** closes Window 3; the log comes home.
-8. **A blocked window.** Block pop-up windows for localhost in the browser and choose **Window › Open the document in a new window** again: nothing opens, the tab stays, and the log says `popoutRefused the browser blocked the window (api)`. Allow pop-up windows again.
+8. **A blocked window.** A browser opens a window only in the few seconds after a gesture of the user (5 seconds in Chrome and Edge). A click in a menu is a gesture, so the window opens even when pop-up windows are blocked for the site. Choose **Window › Open the document in a new window after 6 seconds**: it only starts a timer, and when the timer calls `popout`, the gesture is over. Nothing opens, the tab stays where it was, and the log says `popoutRefused the browser blocked the window (api)`: the browser blocked the window, `popout` returned `null`, and the engine told `popoutRefused`. The address bar of the browser shows that it blocked a pop-up window, and offers to allow them for localhost; with pop-up windows allowed for the site, even a window opened later opens.
 9. **Press F5 with a window open.** Open the counter in a new window and press F5 in the main window. The window closes with the page, the counter is back in the main window, and a bar above the engine says _A window was open before the page was reloaded._ Press **Open it again**: the window opens with its tab, and the log says `popoutOpened … (reopen)`. The counter says _Clicked 0 times_: after a reload every component is made again (tutorial 120 is about a component that keeps its state).
 10. **Close the window yourself.** Close the window with its close button: its tab comes home, and the log says `popoutClosed … (user)`.
 
@@ -386,6 +416,11 @@ export class App {
           enabled: this.activeDocument() !== null,
           run: () => this.popout(),
         },
+        {
+          label: 'Open the document in a new window &after 6 seconds',
+          enabled: this.activeDocument() !== null,
+          run: () => this.popoutLater(),
+        },
         { separator: true },
         // The block of the engine: the main window, the popout windows, and Return all windows.
         { source: 'grd:windows' },
@@ -413,6 +448,11 @@ export class App {
   private popout(): void {
     const active = this.activeDocument();
     if (active) this.engine()?.api.popout(active.tabId);
+  }
+
+  /** The same, 6 seconds later from a timer: the gesture is over by then, so the browser blocks the window. */
+  private popoutLater(): void {
+    setTimeout(() => this.popout(), 6000);
   }
 
   /** A press in the toolbar of a popout window: `win` is the window of the copy of the toolbar. */
@@ -632,7 +672,7 @@ The tags of a window are its kind (`grd:main` or `grd:popout`) and the tags of a
 
 ### A gesture of the user
 
-A browser opens a window only in the few seconds after a click or a key of the user. A command of a menu, a button or the menu of a tab are such gestures; a timer, an answer of a server or an effect are not. When the browser blocks the window, `popout` returns `null`, the engine tells `popoutRefused`, and the tab stays where it was.
+A browser opens a window only in the few seconds after a click or a key of the user. A command of a menu, a button or the menu of a tab are such gestures; a timer, an answer of a server or an effect are not. When the browser blocks the window, `popout` returns `null`, the engine tells `popoutRefused`, and the tab stays where it was. Blocking the pop-up windows of a site in the browser does not stop a window opened in a gesture: the browser blocks only a window opened without one, and when the pop-up windows of the site are allowed, it opens even that one.
 
 ### The events
 
@@ -674,11 +714,10 @@ The quick way: `npm run tutorial:eject 140 path/to/new-folder` in the root of th
 
    Accept the defaults for any other question.
 
-2. Install the library. While Gridify is not on npm, the library is the package `dist/studio-community` of the repository, packed into a file (see step 2 of 010, also about the `.npmrc`):
+2. Install the library from npm (see step 2 of 010, also about the `.npmrc`):
 
    ```
-   npm pack path/to/gridify/dist/studio-community
-   npm i ./gridify-studio-0.0.0.tgz
+   npm install @gridify/studio
    ```
 
 3. In `angular.json`, raise the `initial` budget of the production build (`maximumWarning: 1.5MB`, `maximumError: 2MB`; the starter budget of 500 kB is too small for the library, and the popout windows bring some code of their own).

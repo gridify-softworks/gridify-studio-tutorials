@@ -101,3 +101,23 @@ const ALL = flatten(CATALOG);
 export function findProduct(id: string): { node: CatalogNode; path: string[] } | undefined {
   return ALL.find((entry) => entry.node.id === id && entry.node.price !== undefined);
 }
+
+/** The prices of the catalog by the ids of the products: the prices at the start. */
+export const PRICES: ReadonlyMap<string, number> = new Map(
+  ALL.flatMap(({ node }) => (node.price === undefined ? [] : [[node.id, node.price] as const])),
+);
+
+/**
+ * The catalog with other prices: a product whose id is in the map gets its price from it, and
+ * the small text after its name with it. The tree is given new nodes, and shows the new prices.
+ */
+export function withPrices(
+  nodes: CatalogNode[],
+  prices: ReadonlyMap<string, number>,
+): CatalogNode[] {
+  return nodes.map((node) => {
+    const price = prices.get(node.id);
+    if (price !== undefined) return { ...node, price, description: euro(price) };
+    return node.children ? { ...node, children: withPrices(node.children, prices) } : node;
+  });
+}

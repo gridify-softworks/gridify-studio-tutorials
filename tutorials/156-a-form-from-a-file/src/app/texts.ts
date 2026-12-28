@@ -2,7 +2,7 @@ import { GrdDictionary } from '@gridify/studio';
 
 /** German: on the left the English text exactly as the code or the file writes it, on the right the translation. */
 export const DE: GrdDictionary = {
-  // the texts of the file (forms/order.form.json): t('Full name')
+  // the texts of the file (forms/order.form.json): tx('Full name')
   'Full name': 'Name',
   'E-mail address': 'E-Mail-Adresse',
   'Company name': 'Firmenname',

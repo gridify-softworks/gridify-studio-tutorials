@@ -2,8 +2,10 @@ import { Component, inject, signal, viewChild } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import {
   GrdButton,
+  type GrdChangingEvent,
   GrdCheckbox,
   GrdInput,
+  GrdMessageBox,
   type GrdOption,
   GrdSelect,
   GrdTabContext,
@@ -27,7 +29,13 @@ import { type Customer, Customers, showTab } from './customers';
     GrdWizardStep,
   ],
   template: `
-    <grd-wizard [finished]="finished()" (finishedChange)="onFinished($event)">
+    <!-- (stepChanging) comes before every move to another step: the page can stop it. -->
+    <grd-wizard
+      [(step)]="step"
+      [finished]="finished()"
+      (finishedChange)="onFinished($event)"
+      (stepChanging)="onStepChanging($event)"
+    >
       <!-- Step 1. [valid]: Continue is greyed out until the form of the step is in order. -->
       <grd-wizard-step
         label="Company"
@@ -103,6 +111,7 @@ import { type Customer, Customers, showTab } from './customers';
 export class NewCustomer {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly customers = inject(Customers);
+  private readonly box = inject(GrdMessageBox);
   /** The tab of the wizard: through it the wizard reaches the engine. */
   private readonly tab = inject(GrdTabContext);
   private readonly wizard = viewChild.required(GrdWizard);
@@ -125,9 +134,30 @@ export class NewCustomer {
     { value: 'United States', label: 'United States' },
   ];
 
+  /** The current step, from 0. The wizard moves it, and so does the page after a yes. */
+  protected readonly step = signal(0);
   protected readonly finished = signal(false);
   /** The customer that Finish added. */
   protected readonly added = signal<Customer | null>(null);
+
+  /**
+   * Before the wizard goes to another step. Forward from the company: a company that is a customer
+   * already is added again only when the user says so.
+   */
+  protected onStepChanging(event: GrdChangingEvent<number>): void {
+    const name = this.company.getRawValue().name;
+    if (event.from !== 0 || event.to < 1 || !this.customers.has(name)) return;
+    // The handler cannot wait for the answer: the move is stopped now, and made after a yes.
+    event.cancel();
+    void this.box
+      .confirm(`${name} is a customer already. Add it again?`, {
+        confirmLabel: 'Add it again',
+        cancelLabel: 'Change the name',
+      })
+      .then((yes) => {
+        if (yes) this.step.set(event.to);
+      });
+  }
 
   /** Finish was pressed: the wizard saves nothing itself, the page does it now. */
   protected onFinished(finished: boolean): void {

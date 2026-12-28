@@ -137,7 +137,7 @@ npm run tutorial 026
 3. **Double-click the quantity of the desk lamp, type 4, press Enter.** The amount, the row of totals (Σ €471.30), Summary (19 pieces) and Log follow.
 4. **Drag the line between the order and Summary**, then **drag the tab Summary over the order.** There is no anchor in the middle of the order (a tool does not go into the document area), so released there it floats. Summary still says _Document made 1×_: the engine kept the component, with its table as it was.
 5. **View › Log**, then **View › Log** again. Log closes and comes back under the order, where it was.
-6. **File › Reset layout.** Summary is back on the right, and it says _Document made 2×_: a reset makes every component of the engine anew, the document too. The order is the same, because it lives in the store.
+6. **File › Reset layout.** Summary is back on the right and Log at the bottom, where the default layout has them, and Summary still says _Document made 1×_: a reset keeps the component of every tab that the default layout has too, and the component of the document as well. Nothing is made again, and Log has one new line, _The layout is reset_.
 7. **Ctrl+S, then F5.** The saved order comes back, Summary says _Nothing changed_, and Log says _The saved order is open_. The layout comes back too, as in 015.
 8. **See it.** In the developer tools of the browser, _Application › Local storage › http://localhost:30026_ has `tutorial-026-layout` (the engine) and `tutorial-026-document` (the store).
 
@@ -611,7 +611,8 @@ export class LogTool {
 
 - **No tab, no header.** In the roles mode the document panel that has no tab shows `emptyDocument`, and that panel has no header: no tab, no title, no collapse button, the whole panel is the content (the engine draws it so in `grd-panel-renderer.ts`). The application opens no document tab, so the area is always empty and always shows the order.
 - **Made once, kept.** The engine makes the component when the area appears and keeps it while it is shown: docking, floating, a splitter, closing and opening a tool draw the panels again, but the component stays (the engine keeps it under one id, `EMPTY_DOCUMENT_TAB_ID` in `grd-engine-core.ts`). Its own state survives all of that: sort the table, float a tool, and the table is still sorted.
-- **Made anew.** The component is destroyed when a document tab takes the area, when `emptyDocument` changes, and on **Reset layout** and on loading a layout (`resetLayout()`, `loadLayout()`), which make every component of the engine anew. Then the next one shows the store again, and Summary counts one more.
+- **Kept by a reset too.** **Reset layout** and a loaded layout (`resetLayout()`, `loadLayout()`) keep the component of the area while the area is shown after them, as they keep the component of every tab that the new layout has too (Summary and Log here): the table is still sorted after a reset. `resetLayout({recreate: true})` would make every component anew, the document too.
+- **Made anew.** The component is destroyed when a document tab takes the area and when `emptyDocument` changes. Then the next one shows the store again, and Summary counts one more.
 - **Only the roles mode.** In the free mode a tool may go into any panel, and the empty area is shown only while no panel is docked at all (020).
 
 ### What it is not

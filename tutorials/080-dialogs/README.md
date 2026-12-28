@@ -355,8 +355,10 @@ constructor() {
 `src/styles.scss`:
 
 ```scss
+/* The themes, the density of the controls and the text styles of Gridify. */
 @use '@gridify/studio/styles';
 
+/* Without a docking engine nothing paints the page: the body takes the background and the text color of the theme. */
 html,
 body {
   height: 100%;
@@ -439,11 +441,10 @@ The quick way: `npm run tutorial:eject 080 path/to/new-folder` in the root of th
 
    Accept the defaults for any other question.
 
-2. Install the library. While Gridify is not on npm, the library is the package `dist/studio-community` of the repository, packed into a file (see step 2 of 010, also about the `.npmrc`):
+2. Install the library from npm (see step 2 of 010, also about the `.npmrc`):
 
    ```
-   npm pack path/to/gridify/dist/studio-community
-   npm i ./gridify-studio-0.0.0.tgz
+   npm install @gridify/studio
    ```
 
 3. In `angular.json`, raise the `initial` budget of the production build (`maximumWarning: 1MB`, `maximumError: 2MB`; the starter budget of 500 kB is too small for the library).

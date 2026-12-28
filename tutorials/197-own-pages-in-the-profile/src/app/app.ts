@@ -173,8 +173,9 @@ export class App {
       pages: this.pages(),
       // The tab to show first: the name of a tab of the library or of a page of the application.
       selected: tab,
-      // A little taller than the 46em of the library: the page Work with an absence fits.
-      height: '52em',
+      // A little lower than the 46em of the library. A page that is longer (Work with an absence)
+      // scrolls, and its buttons stay in view.
+      height: '42em',
       // Every save, of a tab of the library or of a page of the application: the whole profile
       // as the store answered it, with the fields of the application.
       saved: (profile) => this.took(profile as TeamProfile),

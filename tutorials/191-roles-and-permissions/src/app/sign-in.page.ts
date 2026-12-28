@@ -13,7 +13,7 @@ interface QuickUser {
   selector: 'app-sign-in',
   imports: [GrdButton, GrdLogin],
   template: `
-    @if (auth.user(); as user) {
+    @if (auth.isAuthenticated() && auth.user(); as user) {
       <p class="note">You are signed in as {{ nameOf(user) }}. Sign in as somebody else:</p>
     } @else {
       <grd-login

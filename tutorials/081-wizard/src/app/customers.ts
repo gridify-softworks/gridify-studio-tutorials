@@ -36,6 +36,12 @@ export class Customers {
   add(customer: Customer): void {
     this.list.update((list) => [...list, customer]);
   }
+
+  /** Is a company of this name in the list already? Small and capital letters are the same. */
+  has(company: string): boolean {
+    const name = company.trim().toLowerCase();
+    return this.list().some((customer) => customer.company.toLowerCase() === name);
+  }
 }
 
 /** Shows a tab by its tag when it is open, or opens it. */

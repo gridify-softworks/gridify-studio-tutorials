@@ -12,7 +12,7 @@
         {
           "kind": "static",
           "name": "nameLabel",
-          "text": { "$expr": "t('Full name')" },
+          "text": { "$expr": "tx('Full name')" },
           "for": "name",
           "layer": "person"
         },
@@ -20,7 +20,7 @@
         {
           "kind": "static",
           "name": "emailLabel",
-          "text": { "$expr": "t('E-mail address')" },
+          "text": { "$expr": "tx('E-mail address')" },
           "for": "email",
           "layer": "person"
         },
@@ -28,7 +28,7 @@
         {
           "kind": "static",
           "name": "companyLabel",
-          "text": { "$expr": "t('Company name')" },
+          "text": { "$expr": "tx('Company name')" },
           "for": "company",
           "layer": "company"
         },
@@ -41,7 +41,7 @@
         {
           "kind": "static",
           "name": "vatLabel",
-          "text": { "$expr": "t('VAT number')" },
+          "text": { "$expr": "tx('VAT number')" },
           "for": "vatId",
           "layer": "company"
         },
@@ -50,12 +50,12 @@
         {
           "kind": "group",
           "name": "delivery",
-          "title": { "$expr": "t('Delivery')" },
+          "title": { "$expr": "tx('Delivery')" },
           "elements": [
             {
               "kind": "static",
               "name": "deliveryByLabel",
-              "text": { "$expr": "t('Delivery by')" },
+              "text": { "$expr": "tx('Delivery by')" },
               "for": "deliveryBy"
             },
             { "kind": "input", "name": "deliveryBy", "preview": { "as": "grd-radio-group" } },
@@ -65,7 +65,7 @@
         {
           "kind": "static",
           "name": "noteLabel",
-          "text": { "$expr": "t('Note for the courier')" },
+          "text": { "$expr": "tx('Note for the courier')" },
           "for": "note"
         },
         { "kind": "input", "name": "note", "preview": { "as": "grd-textarea" } }
@@ -123,16 +123,16 @@
         {
           "kind": "static",
           "name": "streetLabel",
-          "text": { "$expr": "t('Street and number')" },
+          "text": { "$expr": "tx('Street and number')" },
           "for": "street"
         },
         { "kind": "input", "name": "street" },
-        { "kind": "static", "name": "cityLabel", "text": { "$expr": "t('City')" }, "for": "city" },
+        { "kind": "static", "name": "cityLabel", "text": { "$expr": "tx('City')" }, "for": "city" },
         { "kind": "input", "name": "city" },
         {
           "kind": "static",
           "name": "zipLabel",
-          "text": { "$expr": "t('Postcode')" },
+          "text": { "$expr": "tx('Postcode')" },
           "for": "zip"
         },
         { "kind": "input", "name": "zip" }

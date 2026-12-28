@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { GrdGrid, GrdGridArrayDataSource, GrdGridColumnDef, tkx } from '@gridify/studio';
+import { GrdGrid, GrdGridArrayDataSource, GrdGridColumnDef } from '@gridify/studio';
 import { COUNTRIES, Country } from './countries';
 
 @Component({
@@ -63,9 +63,8 @@ export class TablePage {
     },
   ];
 
-  /** The rows; `tkx` gives the grid the texts of the library (the empty table, the filters). */
+  /** The rows; the grid knows a row by its code. */
   protected readonly source = new GrdGridArrayDataSource<Country>(COUNTRIES, {
     getRowId: (row) => row.code,
-    i18n: { text: tkx },
   });
 }

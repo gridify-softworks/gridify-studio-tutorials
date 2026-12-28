@@ -5,9 +5,9 @@ import {
   GrdGrid,
   GrdGridArrayDataSource,
   GrdSwitch,
-  tkx,
   type GrdGridColumnDef,
   type GrdGridRowActivate,
+  type GrdGridRowId,
   type GrdGridSelection,
 } from '@gridify/studio';
 import { makePeople, type Person } from './people';
@@ -92,17 +92,28 @@ export class App {
     { field: 'active', header: 'Active', type: 'boolean', sortable: true },
   ];
 
-  /** The rows in memory: the source sorts them in the browser. `tkx` gives it the texts of the library. */
-  protected readonly source = new GrdGridArrayDataSource<Person>(makePeople(500), {
+  /** 500 made-up people, the rows of the source. */
+  private readonly people = makePeople(500);
+
+  /** The rows in memory: the source sorts them in the browser. */
+  protected readonly source = new GrdGridArrayDataSource<Person>(this.people, {
     getRowId: (person) => person.id,
-    i18n: { text: tkx },
   });
 
   /** One row (a click) or several (the check boxes). */
   protected readonly several = signal(false);
   /** The ids of the selected rows. */
   protected readonly selection = signal<GrdGridSelection>(GRD_GRID_EMPTY_SELECTION);
-  /** The person of the last row opened with a double click or Enter. */
+  /** The people by their ids: the selection holds only the ids of the rows. */
+  private readonly byId = new Map<GrdGridRowId, Person>(
+    this.people.map((person) => [person.id, person]),
+  );
+  /** The selected person of a single selection: the grid keeps the id, the person is ours. */
+  private readonly selectedPerson = computed(() => {
+    const [id] = this.selection().ids;
+    return id === undefined ? null : (this.byId.get(id) ?? null);
+  });
+  /** The person of the last row opened with a double click or Enter: the grid keeps nothing of it. */
   private readonly opened = signal<Person | null>(null);
 
   protected setSeveral(on: boolean): void {
@@ -118,7 +129,9 @@ export class App {
   protected readonly line = computed(() => {
     const { all, ids } = this.selection();
     // "all" is every row except the ids (the check box of the header).
-    const selected = all ? (this.source.totalCount() ?? 0) - ids.size : ids.size;
+    const count = all ? (this.source.totalCount() ?? 0) - ids.size : ids.size;
+    // Several rows are counted, one row is named.
+    const selected = this.several() ? count : (this.selectedPerson()?.name ?? 'nobody');
     const person = this.opened();
     const opened = person ? `${person.name} (${person.department}, ${person.city})` : 'nobody yet';
     return `Selected: ${selected}. Opened: ${opened}.`;

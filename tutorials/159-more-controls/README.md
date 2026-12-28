@@ -6,7 +6,9 @@ This tutorial shows the controls that the series 150–158 has not shown yet, in
 - use chips as toggles, and as tags that can be removed (`grd-chip`, `[checked]`, `(checkedChange)`, `removable`, `(removed)`);
 - choose a color (`grd-color-picker`), and write on it in black or white, whichever reads better (`grdReadableOn`);
 - move items between two lists (`grd-transfer-list`);
-- show pictures with a strip of small ones and a lightbox (`grd-picture-gallery`);
+- choose files with a click or by dropping them, with rules for their type, size and number (`grd-file-upload`);
+- show pictures, the chosen ones too, with a strip of small ones and a lightbox (`grd-picture-gallery`, `URL.createObjectURL`);
+- show one picture in a frame that keeps its place, and large on a click (`grd-picture`);
 - frame the preview as a card, with a status as a badge (`grd-card`, `grd-badge`).
 
 It ends the series about form controls (150–159). The controls of 150–158 stand on a page in group boxes; here the form is a document of a docking application, as in 102.
@@ -24,6 +26,7 @@ Open http://localhost:30159 and change the form: the preview on the right follow
 - **A tag** is a short text of a list (a keyword); `grd-tags` is a field whose value is the list of them.
 - **A chip** is a small rounded label. A chip with `checked` is a toggle (a button that stays pressed); a chip that is `removable` has a cross.
 - **A transfer list** is two lists side by side: the items that are available, and the items that are chosen. Its value is the list of the chosen values.
+- **A file upload** is a place where the user chooses files, or drops them. Its value is the list of the chosen files (`File`); it sends nothing.
 - **One store, two views**: the form and the preview are two tabs, and both have the same `ProductStore`, a signal for every field. The form writes into the signals, and the preview reads them.
 
 ## Step by step
@@ -64,12 +67,15 @@ export class ProductStore {
   readonly sizes = signal<readonly string[]>(['250 g']);
   readonly color = signal('#c2410c');
   readonly shops = signal<readonly string[]>(['old-town', 'online']);
+  /** The pictures that the user chose: the files themselves, nothing is sent anywhere. */
+  readonly photos = signal<readonly File[]>([]);
 }
 ```
 
 - **`ProductStore`** has a signal for each field; `[(value)]="product.name"` binds a control to one.
 - **`SHOPS`** are the options of the transfer list (`GrdOption`: the `value` is kept, the `label` is shown).
 - **`PICTURES`** are the pictures of the gallery: `src`, a `title` above the picture and a `caption` under it. They are SVG files in `public/pictures`.
+- **`photos`** are the pictures that the user chose: `File` objects of the browser, which stay in the page.
 
 ### Step 2: the form
 
@@ -80,6 +86,7 @@ import { Component, inject } from '@angular/core';
 import {
   GrdChip,
   GrdColorPicker,
+  GrdFileUpload,
   GrdGroupBox,
   GrdInput,
   GrdLabel,
@@ -91,7 +98,16 @@ import { ProductStore, SHOPS, SIZES } from './product';
 /** A document: the form of the product. Every control writes into a signal of the ProductStore. */
 @Component({
   selector: 'app-product-form',
-  imports: [GrdChip, GrdColorPicker, GrdGroupBox, GrdInput, GrdLabel, GrdTags, GrdTransferList],
+  imports: [
+    GrdChip,
+    GrdColorPicker,
+    GrdFileUpload,
+    GrdGroupBox,
+    GrdInput,
+    GrdLabel,
+    GrdTags,
+    GrdTransferList,
+  ],
   template: `
     <grd-group-box heading="The product">
       <grd-input label="Name" [(value)]="product.name" required />
@@ -119,6 +135,18 @@ import { ProductStore, SHOPS, SIZES } from './product';
 
       <!-- A color: the value is a hex text (#c2410c). Without opacity, as a label is printed. -->
       <grd-color-picker label="Color of the label" [alpha]="false" [(value)]="product.color" />
+    </grd-group-box>
+
+    <grd-group-box heading="Pictures">
+      <!-- Files: a click or a drop chooses them. The value is a list of File objects; nothing is sent. -->
+      <grd-file-upload
+        label="Add pictures"
+        multiple
+        accept="image/*"
+        maxSize="2MB"
+        [maxFiles]="4"
+        [(files)]="product.photos"
+      />
     </grd-group-box>
 
     <grd-group-box heading="Where it is sold">
@@ -166,25 +194,35 @@ export class ProductForm {
 - **The size chips** are toggles: `[checked]` says whether the size is chosen, and `(checkedChange)` gives the new state when the user presses one. The chip does not change by itself: `toggleSize` changes the signal, and the chip shows it.
 - **`grd-color-picker`** opens a panel with a palette and a field for a color of your own (`#7c3aed`, `rgb(...)`); the value is a hex text. `[alpha]="false"` leaves out the opacity.
 - **`grd-transfer-list`**: a double click, the buttons between the lists, the keys or dragging move the items. `availableTitle` and `chosenTitle` are the titles of the lists, and are in the names of the buttons too.
+- **`grd-file-upload`**: a click on the place, or Enter and Space on it, opens the window of the browser, and files can be dropped on it too. `multiple` takes more than one, `accept="image/*"` only pictures, `maxSize="2MB"` none bigger, and `[maxFiles]="4"` four at most; the hint under the label is written from these rules. A file that breaks a rule is turned back, and the reason stands under the place (_this type is not allowed_, _larger than 2 MB_, _too many files_, _already in the list_). Every chosen file is a line with its name, its size and a cross. `[(files)]` is the list of the `File` objects: the upload sends nothing; an application sends the files itself when it saves.
 
 ### Step 3: the preview
 
 `src/app/preview-tool.ts` is the tool:
 
 ```ts
-import { Component, computed, inject } from '@angular/core';
-import { GrdBadge, GrdCard, GrdChip, GrdPictureGallery, grdReadableOn } from '@gridify/studio';
+import { Component, computed, DestroyRef, effect, inject } from '@angular/core';
+import {
+  GrdBadge,
+  GrdCard,
+  GrdChip,
+  grdFormatBytes,
+  GrdPicture,
+  GrdPictureGallery,
+  type GrdPictureGalleryItem,
+  grdReadableOn,
+} from '@gridify/studio';
 import { PICTURES, ProductStore } from './product';
 
 /** A tool: the card of the product as the shop shows it. It follows the form at once. */
 @Component({
   selector: 'app-preview-tool',
-  imports: [GrdBadge, GrdCard, GrdChip, GrdPictureGallery],
+  imports: [GrdBadge, GrdCard, GrdChip, GrdPicture, GrdPictureGallery],
   template: `
     <grd-card [heading]="product.name() || 'A product without a name'" [description]="sizesText()">
       <!-- The pictures: arrows, a strip of small pictures, and a click shows them large.
            loading="eager": the gallery is seen at once, so its pictures are fetched at once. -->
-      <grd-picture-gallery [items]="pictures" [height]="180" fit="cover" loading="eager" />
+      <grd-picture-gallery [items]="pictures()" [height]="180" fit="cover" loading="eager" />
 
       <!-- The label in the chosen color, with a text that reads well on it. -->
       <div class="label" [style.background]="product.color()" [style.color]="textColor()">
@@ -206,6 +244,16 @@ import { PICTURES, ProductStore } from './product';
       } @else {
         <grd-badge variant="warning" dot>Not sold anywhere yet</grd-badge>
       }
+
+      <!-- One picture: the farm where the coffee grows. The frame keeps its place while the picture
+           is coming, and a click shows it large, in a lightbox of its own. -->
+      <grd-picture
+        class="farm"
+        src="pictures/farm.svg"
+        alt="Green hills with rows of coffee bushes and a small farmhouse"
+        caption="Grown at 2,000 m in Yirgacheffe"
+        [width]="240"
+      />
     </grd-card>
   `,
   styles: `
@@ -228,11 +276,52 @@ import { PICTURES, ProductStore } from './product';
       gap: 6px;
       margin-bottom: 12px;
     }
+    .farm {
+      margin-top: 12px;
+    }
   `,
 })
 export class PreviewTool {
   protected readonly product = inject(ProductStore);
-  protected readonly pictures = PICTURES;
+
+  /** The address of every chosen picture in the browser (a blob: URL), made once for each file. */
+  private readonly addresses = new Map<File, string>();
+
+  /** The chosen pictures first, with their names and sizes, then the drawings of the product. */
+  protected readonly pictures = computed<GrdPictureGalleryItem[]>(() => [
+    ...this.product.photos().map((file) => ({
+      src: this.addressOf(file),
+      title: file.name,
+      caption: grdFormatBytes(file.size),
+    })),
+    ...PICTURES,
+  ]);
+
+  constructor() {
+    // A file that was taken away gives its address back, so the browser can let the file go.
+    effect(() => {
+      const photos = this.product.photos();
+      for (const [file, address] of this.addresses) {
+        if (!photos.includes(file)) {
+          URL.revokeObjectURL(address);
+          this.addresses.delete(file);
+        }
+      }
+    });
+    // When the tab of the preview closes, every address goes back.
+    inject(DestroyRef).onDestroy(() => {
+      for (const address of this.addresses.values()) URL.revokeObjectURL(address);
+    });
+  }
+
+  private addressOf(file: File): string {
+    let address = this.addresses.get(file);
+    if (!address) {
+      address = URL.createObjectURL(file);
+      this.addresses.set(file, address);
+    }
+    return address;
+  }
 
   /** Black or white, whichever reads better on the color of the label. */
   protected readonly textColor = computed(() => grdReadableOn(this.product.color() || '#ffffff'));
@@ -256,9 +345,11 @@ export class PreviewTool {
 
 - **`grd-card`** frames the preview: `heading` and `description` in its header, the rest in its body.
 - **`grd-picture-gallery`**: one picture large, arrows, and a strip of small pictures; a click on the picture shows them all in the lightbox. `fit="cover"` fills the frame, and `loading="eager"` fetches the pictures at once, for a gallery that is seen when the page opens.
+- **The chosen pictures in the gallery**: a `File` has no address, so the preview makes one for each file, once, with `URL.createObjectURL` (a `blob:` address that the page alone can read). `pictures` is a `computed`: the chosen pictures first, with the name of the file as the title and its size as the caption (`grdFormatBytes`), then the drawings. An `effect` gives the address of a file that was taken away back (`URL.revokeObjectURL`), and so does the end of the tab (`DestroyRef`), so the browser can let the files go.
 - **`grdReadableOn(color)`** gives `#000000` or `#ffffff`, whichever reads better on the color: the color of the text of the label.
 - **The chips of the tags** are `removable`: the cross says `(removed)`, and `removeTag` takes the tag out of the signal, so it goes from the form too.
 - **`grd-badge`** is a short status: `variant="success"` is green, `warning` orange; `dot` puts a dot before the text.
+- **`grd-picture`** shows one picture, here the farm where the coffee grows: `alt` is what a screen reader says, and `caption` the line under the picture. `[width]="240"` gives it its place (the height comes from its shape, 16 : 10), and the frame keeps that place while the picture is still coming, so the card does not jump. A click shows the picture large, in a lightbox of its own.
 
 ### Step 4: the layout
 
@@ -277,8 +368,9 @@ npm run tutorial 159
 3. **Sizes.** Press _500 g_ and _1 kg_: they are pressed, and the card says _Sizes: 250 g, 500 g, 1 kg_. Press _250 g_ again: it goes.
 4. **A color.** Open _Color of the label_ and choose _Yellow_: the label in the preview is yellow, and its text is black. Choose _Navy_: the text is white.
 5. **Shops.** Double-click _Airport_: it moves to _Sells it_, and the badge says _Sold in 3 shops_. Press **«** (_Move all to Other shops_): the badge says _Not sold anywhere yet_, in orange.
-6. **Pictures.** Point at the picture and press its arrow, or press a small picture. Click the picture: the lightbox shows it large, and Esc closes it.
-7. **The engine.** Choose _Detach to a floating window_ in the menu of the tab _Preview_ (the ⋯), and change the name in the form: the floating preview follows.
+6. **Your own pictures.** Drop two pictures on _Add pictures_, or click it and choose them: they are in the gallery of the preview at once, in front of the drawings, with their names and sizes. Choose a PDF and a picture bigger than 2 MB: both are turned back, and the reasons stand under the place. The cross of a file takes it away, from the gallery too.
+7. **Pictures.** Point at the picture and press its arrow, or press a small picture. Click the picture: the lightbox shows it large, and Esc closes it. Under the badge, click the farm: it shows large too, in a lightbox of its own.
+8. **The engine.** Choose _Detach to a floating window_ in the menu of the tab _Preview_ (the ⋯), and change the name in the form: the floating preview follows.
 
 ## More
 
@@ -286,8 +378,9 @@ npm run tutorial 159
 - **Chips with a name and a count**: `<grd-chip name="Status:" text="Open" [count]="3" variant="accent" />`.
 - **Tags with a rule**: `[tagValidators]="['email']"` takes only e-mail addresses (a tag that fails is not added).
 - **A transfer list with a search and a limit**: `searchable`, `max`, and `orderButtons` to change the order of the chosen items.
-- **One picture**: `grd-picture` with `src`, `alt` and `caption`; `grd-lightbox` shows pictures large on its own.
+- **A picture with its size**: `showSize` writes the size of the picture in pixels under it, and `fullSrc` gives the lightbox a bigger file than the frame; `grd-lightbox` shows pictures large on its own.
 - **A badge on a corner**: `grdBadgeAnchor` on the element, and `position="top-end"` on the badge.
+- **An upload of one file**: without `multiple` the place gives way to the chosen file. `appearance="row"` is one line like a field, with a button _Browse_, and `appearance="strip"` a dashed line; an upload works with Angular forms too (`[formControl]`, and `Validators.required` for at least one file).
 
 ## Build it yourself
 

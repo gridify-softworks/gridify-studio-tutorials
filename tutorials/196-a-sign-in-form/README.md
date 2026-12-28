@@ -293,7 +293,66 @@ What the provider makes of the answers, and what the screen shows:
 
 - **A status alone** says enough: `401` is `invalid-credentials` (at a step `invalid-code`), `410` `challenge-expired`, `423` and `429` `locked`, `502`, `503` and `504` `network`. A code of the library in `error` (or `code`) says more (`expired-password`, `weak-password` and the others); a code that the library has no text for shows the `message` of the server.
 - **The texts** of the screen never say whether a name exists: they are the same for a name that does not exist and for a wrong password, and the server answers the same too.
-- **The step** `otp` has its field and its text in the library, and so do `password-change` (a new password) and `terms` (the terms of use). The server may write its own `message` for a step, and give the `fields` of a step that the library does not know.
+- **The step** `otp` has its field and its text in the library, and so do `password-change` (a new password) and `terms` (the terms of use). The server may send a text and fields of its own, see below.
+
+#### A step with a text and fields of your own
+
+The server of this tutorial sends only the type of the step and the ticket, `{ "challenge": { "type": "otp", "ticket": "t-1" } }`, and the library adds the text and the field, in the language of the application. Two more things may come with the step:
+
+- **`message`** is the text above the fields. For a code of four digits that comes by SMS: `"message": "Enter the 4-digit code that we sent to your phone."`
+- **`fields`** are drawn in place of the fields of the library, as many as you need:
+
+```json
+{
+  "challenge": {
+    "type": "terms",
+    "ticket": "t-2",
+    "message": "A few things before you start.",
+    "fields": [
+      {
+        "name": "terms",
+        "type": "checkbox",
+        "label": "I accept the terms of use",
+        "required": true
+      },
+      {
+        "name": "privacy",
+        "type": "checkbox",
+        "label": "I agree to the processing of my data",
+        "required": true
+      },
+      {
+        "name": "company",
+        "type": "text",
+        "label": "Your company",
+        "hint": "As it is in the contract"
+      }
+    ]
+  }
+}
+```
+
+| In a field            | What it says                                                                    |
+| --------------------- | ------------------------------------------------------------------------------- |
+| `name`                | the name under which the value goes back (it starts with a letter)              |
+| `type`                | `text`, `password`, `email`, `select`, `otp` (a code) or `checkbox`             |
+| `label`               | the text of the field; for a check box, the text beside it                      |
+| `required`            | `true`: the step is not sent while the field is empty, or the box is not ticked |
+| `hint`, `placeholder` | a text under the field, and a text in the empty field                           |
+| `value`               | what the field starts with (`"true"` for a box that is ticked)                  |
+| `options`             | the choices of a `select`: `[{ "value": "CORP", "label": "CORP" }]`             |
+| `minLength`           | the least number of characters                                                  |
+| `autocomplete`        | what the field is, for a password manager (`one-time-code`, `new-password`)     |
+
+After **Continue** the values come to the server under these names, with the ticket and the type of the step:
+
+```json
+{ "terms": "true", "privacy": "true", "company": "Corner Coffee", "ticket": "t-2", "step": "terms" }
+```
+
+Every value is a text: `"true"` for a box that is ticked, `""` for one that is not. The server answers as it answers the sign-in, with the user, a refusal, or the next step, so a code and then the terms are two steps, one after the other.
+
+`message` and `label` are plain texts (HTML in them is shown as it is written), and the server writes them in the language of the user.
 
 ### Step 3: the sign-in form
 
@@ -338,6 +397,7 @@ npm run tutorial 196
 6. **F5.** Alice is still signed in: `GET /api/me → 200 (alice)`, with the cookie. The log starts again with the page: it lives in the memory of the pretend server.
 7. **Renew and sign out.** **Renew the session**: `POST /api/refresh → 200 (alice)`, and the end moves on (`GrdAuth` does it by itself a minute before the end). **Sign out**: `POST /api/logout → 204, the cookie is gone`, and the form is back.
 8. **A second step.** Sign in as `tomas` with `secret`: `→ 200, a step more: otp (ticket t-1)`, and the screen asks for the code. Type `000000`: `401 invalid-code`, _The code is not correct._, and the step stays. Type `123456`: the code goes to the server with the ticket (`code=••• ticket=t-1 step=otp`), and Tomáš is signed in. **Back**, on a step, gives the first form again, with the name and an empty password.
+9. **A text of your own.** In `pretend-server.ts` change `CODE` to `'1234'`, and the step to `{ type: 'otp', ticket, message: 'Enter the 4-digit code that we sent to your phone.' }`. Sign in as `tomas` again: the screen shows the new text and takes the four digits.
 
 ## With a real server
 

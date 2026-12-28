@@ -8,7 +8,7 @@ This tutorial shows how to let the user enter a number, a date and a time, and w
 - take a time and a date with a time (`grd-time-picker`, `minuteStep`, `grd-date-time-picker`);
 - write the pattern of a date yourself (`format`), while the code always gets an ISO text (`2026-10-28`).
 
-The pickers are the mask inputs of 151 with a panel, and the spinner is a text field of 150 that holds a number. The tutorial is from the series about form controls (150–159); it is the application of 150 with another page.
+The pickers are controls of their own, built on the mask input of 151 with a panel added, and the spinner is a control of its own for numbers, built on the same base as the text field of 150. The tutorial is from the series about form controls (150–159); it is the application of 150 with another page.
 
 ```
 npm run tutorial 152
@@ -337,7 +337,7 @@ export class App {
 
 - **The value has a type.** A spinner gives a `number` (or `null`), a slider a `number`, a picker an ISO text. An Angular form control holds the same, so `Validators.min` and `Validators.max` work on the number as they are.
 - **Typing is brought to a good number.** The spinner accepts only what can be in a number, takes a point or a comma as the decimal separator, writes the number with the separator of the language, and brings a typed number inside the limits when the field is left. The wheel changes it only with `wheel`.
-- **A picker is a mask input.** The pattern makes the mask: the separators are written by the field, `1.1.2000` can be typed as it is written (a part is padded with a zero), and a half-written date is not a value: the model keeps the digits and the field is invalid until the date is whole and real.
+- **A picker is built on the mask input.** The pattern makes the mask: the separators are written by the field, `1.1.2000` can be typed as it is written (a part is padded with a zero), and a half-written date is not a value: the model keeps the digits and the field is invalid until the date is whole and real.
 - **`min`, `max` and `disabledDates`** apply to the panel and to typing: what cannot be chosen in the calendar is reported when it is typed.
 - **The language decides the look, not the value.** The names of the months and the days, the first day of the week and the pattern without `format` come from the language of the application; the value stays ISO.
 

@@ -3,7 +3,7 @@
 This tutorial shows the tools of an IDE in a docking application: a file in a code editor (`grd-code-editor`) with its problems marked, a console under it (`grd-console`) with a command line, and a block of code to read (`grd-code-block`) in a tool. You will learn how to:
 
 - edit a text in the colors of its language (`language="yaml"`, `[(value)]`);
-- mark the lines that have a problem, behind the text and in the gutter (`marks`, `grdCodeGutterEnd`), and show where the caret is (`cursor()`);
+- mark the lines that have a problem, behind the text and in the gutter (`marks`, `grdCodeGutterStart`), and show where the caret is (`cursor()`);
 - write lines to a console, with their kinds and times, under a bar that filters, counts, copies and clears them (`lines`, `tools`, `showTime`);
 - take commands from the command line of the console (`prompt`, `submitted`);
 - make a line of the console a link to its place in the editor (`actionable`, `lineActivated`, `reveal()`);
@@ -22,7 +22,7 @@ Open http://localhost:30181 and type `check` into the console.
 - **The language** of a text gives the editor its colors: a key, a text, a number, a comment. The colors come from the highlighter of the library (`GrdCodeHighlighter`), the same for the editor and for the block of code.
 - **A mark** is a band behind a line of the editor (`background`), or a dotted line under it (`underline`). **The gutter** is the column of the line numbers; a template can draw something into it for every line.
 - **The caret** is where the typing goes: a line and a column, both from 1.
-- **A line of the console** has an `id`, a `text`, a `kind` (`info`, `success`, `warning`, `error`, `muted`, `input` for what the user typed, `output` for the answer) and a `time`. As with the chat, the console draws the lines it is given, and the application adds them.
+- **A line of the console** has an `id`, a `text`, a `kind` (`info`, `success`, `warning`, `error`, `muted`, `input` for what the user typed, `output` for the answer) and a `time`. As with the kanban board of 172, the console draws the lines it is given, and the application adds them.
 
 ## Step by step
 
@@ -180,7 +180,7 @@ export class Workspace {
 
 ```ts
 import { afterRenderEffect, Component, computed, inject, viewChild } from '@angular/core';
-import { GrdCodeEditor, GrdCodeGutterEndTemplate, type GrdCodeMark } from '@gridify/studio';
+import { GrdCodeEditor, GrdCodeGutterStartTemplate, type GrdCodeMark } from '@gridify/studio';
 import type { Problem } from './settings';
 import { Workspace } from './workspace';
 
@@ -190,7 +190,7 @@ const COLORS = { error: 'var(--grd-danger-text)', warning: 'var(--grd-warning-te
 /** A document: settings.yaml in a code editor, with its problems marked, and a status line under it. */
 @Component({
   selector: 'app-settings-page',
-  imports: [GrdCodeEditor, GrdCodeGutterEndTemplate],
+  imports: [GrdCodeEditor, GrdCodeGutterStartTemplate],
   template: `
     <!-- [(value)]: the editor shows the text of the workspace, and writes into it what the user types. -->
     <grd-code-editor
@@ -200,11 +200,15 @@ const COLORS = { error: 'var(--grd-danger-text)', warning: 'var(--grd-warning-te
       [marks]="marks()"
       [focusFrame]="false"
     >
-      <!-- After the number of a line: a dot when the line has a problem, with the problem as its tooltip. -->
-      <ng-template grdCodeGutterEnd let-line>
-        @if (problemAt(line); as problem) {
-          <span class="dot" [class]="problem.severity" [title]="problem.message">●</span>
-        }
+      <!-- Before the number of a line, where most editors keep their marks: a box of the same
+           width on every line, so the numbers stay in line, and in it a dot when the line has a
+           problem, with the problem as its tooltip. -->
+      <ng-template grdCodeGutterStart let-line>
+        <span class="mark">
+          @if (problemAt(line); as problem) {
+            <span class="dot" [class]="problem.severity" [title]="problem.message">●</span>
+          }
+        </span>
       </ng-template>
     </grd-code-editor>
 
@@ -223,6 +227,11 @@ const COLORS = { error: 'var(--grd-danger-text)', warning: 'var(--grd-warning-te
     grd-code-editor {
       flex: 1;
       min-height: 0;
+    }
+    .mark {
+      flex: none;
+      width: 12px;
+      text-align: center;
     }
     .dot {
       font-size: 10px;
@@ -282,7 +291,7 @@ export class SettingsPage {
 - **`[(value)]="workspace.text"`**: the editor shows the text of the service, and writes into it what the user types. When the console changes the text (`set seats 30`), the editor shows the new one.
 - **`language="yaml"`** colors the text; `auto` would find the language in the text.
 - **`[marks]`**: a dotted line in the color of the problem under every line that has one.
-- **`grdCodeGutterEnd`** draws after the number of every line: here a dot with the problem as its tooltip. `grdCodeGutterStart` would draw before the number (a breakpoint, say).
+- **`grdCodeGutterStart`** draws before the number of every line, where most editors keep their marks: here a box of the same width on every line, so the numbers stay in line, and in it a dot when the line has a problem, with the problem as its tooltip. `grdCodeGutterEnd` would draw after the number (a fold arrow, say).
 - **`editor().cursor()`** is a signal with the line and the column of the caret, for the status line.
 - **`[focusFrame]="false"`**: no frame inside the edges of an editor that fills its tab.
 - **`reveal(line, column, true)`** moves the caret to a place, scrolls to it and takes the focus. **`afterRenderEffect`** calls it when `goTo` changes, after Angular has updated the page: when the tab was opened just now, the editor has its text by then. Then it empties `goTo`: a place is shown once, and not again when the tab is closed and opened later. The methods of the editor are commands, so the effect follows `goTo` only, and not the text or the caret.
@@ -389,6 +398,8 @@ export class ConsoleTool {
       this.engine.openComponentTab({
         tag: 'settings',
         title: 'settings.yaml',
+        // The icon of a document of the layout: a tab opened from code has the icon of a component.
+        icon: 'grd:document',
         componentKey: 'settings',
       });
     }

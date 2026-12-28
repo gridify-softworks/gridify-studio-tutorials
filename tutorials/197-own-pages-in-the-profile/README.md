@@ -5,6 +5,7 @@ This tutorial adds pages of the application to the profile of the library: a pag
 - choose the tabs of the library and their order (`tabs`);
 - add pages of the application after them (`pages`), and leave a page out for a user who may not see it;
 - write a page that reads the profile and saves into it (`GrdProfileState`), with fields that the library does not know;
+- keep **Save** at the bottom of the page, in view while the page scrolls (`grdPropertyPageButtons`), and have the profile ask before a change that is not saved is lost (`addForm`);
 - write a page with data of its own, which takes the user from the profile and an input from the application (`inputs`);
 - open the profile at a page of the application (`selected`), and give the rest of the application what was saved (`saved`).
 
@@ -123,20 +124,13 @@ protected readonly state = inject(GrdProfileState);
  */
 private readonly profile = computed(() => this.state.profile() as TeamProfile | null);
 
-// What the profile has, field by field. Every save gives a new profile (a save of the Profile tab
-// too), but a computed whose value stays the same does not wake what reads it: the fields of the
-// form below follow a field of the profile only when that field changed.
-private readonly savedJobTitle = computed(() => this.profile()?.jobTitle ?? '');
-private readonly savedDepartment = computed(() => this.profile()?.department ?? null);
-private readonly savedAway = computed(() => this.profile()?.away ?? null, { equal: sameAway });
-
-// The fields of the form. Each one starts from the profile and keeps what the user types; when
-// its field of the profile changes (a save of this page), it takes the new value.
-protected readonly jobTitle = linkedSignal(() => this.savedJobTitle());
-protected readonly department = linkedSignal(() => this.savedDepartment());
-protected readonly away = linkedSignal(() => this.savedAway() !== null);
-protected readonly until = linkedSignal(() => this.savedAway()?.until ?? today());
-protected readonly message = linkedSignal(() => this.savedAway()?.message ?? '');
+// The fields of the form. Each one starts from its field of the profile and keeps what the user
+// types; a save gives a new profile, and they start from it again.
+protected readonly jobTitle = linkedSignal(() => this.profile()?.jobTitle ?? '');
+protected readonly department = linkedSignal(() => this.profile()?.department ?? null);
+protected readonly away = linkedSignal(() => !!this.profile()?.away);
+protected readonly until = linkedSignal(() => this.profile()?.away?.until ?? today());
+protected readonly message = linkedSignal(() => this.profile()?.away?.message ?? '');
 ```
 
 A save sends only what differs from the profile, through the profile:
@@ -146,10 +140,11 @@ A save sends only what differs from the profile, through the profile:
  * Save: the patch goes to `save` of the store as it is, with the fields of the application. The
  * answer of the store is then the profile of every page (and `saved` of the window gets it).
  * The call never throws: a refusal, or a store that failed, is `{ status: 'error' }`.
+ * `true` when the changes were saved. `false`: the user stays here, and the page says why.
  */
-protected async save(event: Event): Promise<void> {
-  event.preventDefault();
-  if (!this.dirty() || this.state.busy()) return;
+protected async save(event?: Event): Promise<boolean> {
+  event?.preventDefault();
+  if (!this.dirty() || this.state.busy()) return false;
   this.saving.set(true);
   this.saved.set(false);
   this.error.set('');
@@ -157,16 +152,66 @@ protected async save(event: Event): Promise<void> {
   this.saving.set(false);
   if (result.status === 'ok') this.saved.set(true);
   else this.error.set(failureText(result));
+  return result.status === 'ok';
 }
 ```
 
 - **`state.profile()`** is the profile as the store gave it, the fields of the application with it. The pages are drawn only while the profile is loaded, so a page always has one.
-- **A computed for each field** (`savedJobTitle` and the others) is what keeps the typing. A `linkedSignal` takes its computation again whenever something that it reads changes: reading the profile itself, every save of the Profile tab (a new profile with the same job title) would put the saved job title back over what the user typed here. A computed of one field keeps its value while that field stays the same, so it wakes the form field only when the field changed.
+- **The fields** are linked signals (see 080): each one starts from its field of the profile and keeps what the user types. A save gives a new profile, and they start from it again. `patch` compares them with the profile, and `dirty` is true while something differs: then there is something to save.
 - **`state.save(patch)`** passes the patch to `save` of the store as it is, and takes the answer as the profile: every page has the new values then, the window calls `saved` (step 6), and a new name or e-mail goes into the session (the header shows it). Only the name, the e-mail and the photo go there; the fields of the application stay in the profile.
 - **`state.busy()`** is true while a call of the store is on its way, from this page or another one: the fields and the buttons wait.
 - **A refusal** has the code and the message of the store. `failureText` (at the end of the file) shows the message, and says `network` and `forbidden` (a store that threw) in its own words.
 
-The template is a form of the library's controls (`grd-input`, `grd-select`, `grd-switch`, `grd-date-picker`, `grd-textarea`, `grd-button`), in two sections with a heading each. The styles are those of the pages of the library, so the page looks like one of them:
+The template is a form of the library's controls (`grd-input`, `grd-select`, `grd-switch`, `grd-date-picker`, `grd-textarea`), in two sections with a heading each, and the buttons in a template of their own:
+
+<!-- prettier-ignore -->
+```html
+<!-- The buttons stand at the bottom of the page, always in view: the page scrolls above. -->
+<ng-template grdPropertyPageButtons>
+  <grd-button
+    type="submit"
+    label="Save"
+    variant="primary"
+    [busy]="saving()"
+    [disabled]="!dirty() || state.busy()"
+  />
+  <grd-button
+    label="Revert"
+    appearance="flat"
+    [disabled]="!dirty() || state.busy()"
+    (pressed)="revert()"
+  />
+  @if (error(); as text) {
+    <span class="error" role="alert">{{ text }}</span>
+  } @else {
+    <span role="status">{{ statusText() }}</span>
+  }
+</ng-template>
+```
+
+- **`grdPropertyPageButtons`** (import `GrdPropertyPageButtonsTemplate`) puts the buttons in an area at the bottom of the page, inside the frame of the tabs. The page is longer than the window when the user is away: the fields scroll, and **Save** is always in view, with what happened beside it.
+- The template stands in the `<form>`, so **Save** submits it, as any submit button does, and so does Enter in a field, although the buttons are drawn below the form.
+
+The changes of this page wait for **Save**, so the profile has to know of them:
+
+```ts
+constructor() {
+  // The changes of this page wait for Save, so the profile has to know of them: it asks before
+  // they are lost, when the user chooses another tab or closes the window.
+  this.state.addForm({
+    dirty: this.dirty,
+    save: () => this.save(),
+    revert: () => this.revert(),
+  });
+}
+```
+
+- **`addForm`** tells the profile of the form of this page. When the user chooses another tab, or closes the window, while `dirty()` is true, the profile asks first: **Save**, **Leave** or **Stay**.
+- **`save`** saves, as the button does. `true`: the changes are saved, and the profile goes on (the other tab, or the window closes). `false`: the user stays on the page, which says why.
+- **`revert`** takes the changes back: the user chose **Leave**.
+- The tabs of the library do the same by themselves: nothing on them is saved before **Save**, and **Revert** takes everything back.
+
+The styles are those of the pages of the library, so the page looks like one of them:
 
 ```css
 /* The look of the pages of the library: a column of sections, as wide as they are at most. */
@@ -205,7 +250,7 @@ constructor() {
 }
 ```
 
-The rest of the page is a list of the keys with **Revoke**, the secret of the key that was just made with **Copy**, and a form for a new key, closed while the user has `limit` keys.
+The rest of the page is a list of the keys with **Revoke**, the secret of the key that was just made with **Copy**, and a form for a new key, closed while the user has `limit` keys. A key is made and revoked at once: nothing waits for a Save, so the page has no buttons at its bottom and no `addForm`.
 
 ### Step 6: the profile with the pages
 
@@ -236,8 +281,9 @@ protected openProfile(tab?: string): void {
     pages: this.pages(),
     // The tab to show first: the name of a tab of the library or of a page of the application.
     selected: tab,
-    // A little taller than the 46em of the library: the page Work with an absence fits.
-    height: '52em',
+    // A little lower than the 46em of the library. A page that is longer (Work with an absence)
+    // scrolls, and its buttons stay in view.
+    height: '42em',
     // Every save, of a tab of the library or of a page of the application: the whole profile
     // as the store answered it, with the fields of the application.
     saved: (profile) => this.took(profile as TeamProfile),
@@ -256,6 +302,7 @@ protected openProfile(tab?: string): void {
   ];
   ```
 
+- **`height`** is the height of the window (`46em` without it). The tabs fill the window: the row of the tabs and the buttons of a page stay where they are, and a page that is longer scrolls between them.
 - **`saved`** is called with every save, of any tab. The page of the application keeps the profile in `me` and shows it (the card of the user); it loads it with the store when the user signs in, and takes it from `saved` after that. The log under _What was saved_ says which fields each save changed.
 
 `src/app/app.config.ts` gives the profile its store, as in 194:
@@ -275,9 +322,9 @@ npm run tutorial 197
 
 1. **Signing in.** Sign in as `eva`: the card has _Head of finance · Finance_ and _At work._
 2. **The tabs.** Press **Out of office…** (on the page, or in the menu of the user): the window opens at **Work**. The tabs are _Profile_ and _Security_ of the library, then _Work_ and _API keys_ of the application. There are no _Preferences_ and no _Notifications_ (`tabs`).
-3. **A refusal of the server.** Turn on **I am away** and press **Save** without a message: _Write what the others read while you are away._ The server refused with a code of the application (`away-message`), and the page shows its message.
+3. **A refusal of the server.** Turn on **I am away** and press **Save** without a message: _Write what the others read while you are away._ The server refused with a code of the application (`away-message`), and the page shows its message beside **Save**. The page is longer than the window now: scroll it, and **Save** stays where it is.
 4. **A save.** Write a message, change the job title and press **Save**: _Saved._ The card shows the new job title and _Out of office until …_ at once, and _What was saved_ has `jobTitle, away`.
-5. **Another tab.** On **Work**, change the job title again but do not save. On **Profile**, change the name and press **Save**: the header and the card have the new name, and the log has `displayName`. Back on **Work**, the job title that you typed is still there: a save of another tab does not touch it.
+5. **A change that is not saved.** On **Work**, change the job title again, do not save, and press **Close**: the profile asks. **Stay** keeps the window open, with what you typed. Now choose the tab **Profile**: it asks the same. **Leave** takes the change back and shows the other tab. Change the name there and choose **API keys**: with **Save** the name is saved first, and then the tab changes. The header and the card have the new name, and the log has `displayName`.
 6. **The keys.** On **API keys**, type `Nightly export` and press **Make the key**: its secret is shown once, with **Copy**, and the list has the key. Make two more: _You have 3 keys, the most there may be._ **Revoke** one, and the form is open again.
 7. **Another user.** Close the window and sign out (the menu of the user). Sign in as `petra`: the window has no **API keys** (a viewer may not use the API), and her own work (_Sales assistant · Sales_).
 8. **F5.** The session stays (as in 190). The profiles and the keys are as they were at the start: the pretend server lives in the memory of the page.
@@ -308,7 +355,8 @@ npm run tutorial 197
 
 ## More
 
-- **The profile on a page** instead of a window: `<grd-user-profile tabs="profile security" [pages]="pages()" [(selected)]="tab" (saved)="took($event)" />` on a route of its own. The pages are the same.
+- **The profile on a page** instead of a window: `<grd-user-profile tabs="profile security" [pages]="pages()" [(selected)]="tab" (saved)="took($event)" />` on a route of its own. The pages are the same, and another tab asks as in the window. The guard of the route asks with `canLeave()` of the profile: `canDeactivate: [(page: ProfilePage) => page.profile().canLeave()]`.
+- **Typing that a save must not touch.** Every save gives a new profile, and the linked signals start from it again. Here a save comes only from the form itself. A page that also saves something at once (a switch beside a form with Save) reads such a field through a computed of its own, `computed(() => this.profile()?.jobTitle ?? '')`: it keeps its value while that field stays the same, so it wakes the field of the form only when that field changed.
 - **Only the pages of the application:** `tabs: []` draws no tab of the library.
 - **A mark on a tab:** `badge` (a number or a short text), `icon` and `tooltip` of the page.
 - **The width of the pages:** `--grd-profile-max-width` (38em) is the widest a page of the library is. A page of the application that reads it (step 4) follows it too.
@@ -325,6 +373,7 @@ import {
   GrdInput,
   type GrdProfileFailure,
   GrdProfileState,
+  GrdPropertyPageButtonsTemplate,
   GrdSelect,
   GrdSwitch,
   GrdTextarea,
@@ -346,7 +395,15 @@ import {
  */
 @Component({
   selector: 'app-work-page',
-  imports: [GrdButton, GrdDatePicker, GrdInput, GrdSelect, GrdSwitch, GrdTextarea],
+  imports: [
+    GrdButton,
+    GrdDatePicker,
+    GrdInput,
+    GrdPropertyPageButtonsTemplate,
+    GrdSelect,
+    GrdSwitch,
+    GrdTextarea,
+  ],
   template: `
     <form novalidate (submit)="save($event)">
       <section class="section">
@@ -390,7 +447,8 @@ import {
         }
       </section>
 
-      <div class="actions">
+      <!-- The buttons stand at the bottom of the page, always in view: the page scrolls above. -->
+      <ng-template grdPropertyPageButtons>
         <grd-button
           type="submit"
           label="Save"
@@ -404,11 +462,12 @@ import {
           [disabled]="!dirty() || state.busy()"
           (pressed)="revert()"
         />
-        <span class="status" role="status">{{ statusText() }}</span>
-      </div>
-      @if (error(); as text) {
-        <p class="error" role="alert">{{ text }}</p>
-      }
+        @if (error(); as text) {
+          <span class="error" role="alert">{{ text }}</span>
+        } @else {
+          <span role="status">{{ statusText() }}</span>
+        }
+      </ng-template>
     </form>
   `,
   styles: `
@@ -440,16 +499,7 @@ import {
       grid-template-columns: repeat(auto-fit, minmax(min(15em, 100%), 1fr));
       column-gap: 16px;
     }
-    .actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .status {
-      opacity: 0.88;
-    }
     .error {
-      margin: 0;
       color: var(--grd-danger-text);
       font-weight: 600;
     }
@@ -469,24 +519,18 @@ export class WorkPage {
    */
   private readonly profile = computed(() => this.state.profile() as TeamProfile | null);
 
-  // What the profile has, field by field. Every save gives a new profile (a save of the Profile tab
-  // too), but a computed whose value stays the same does not wake what reads it: the fields of the
-  // form below follow a field of the profile only when that field changed.
-  private readonly savedJobTitle = computed(() => this.profile()?.jobTitle ?? '');
-  private readonly savedDepartment = computed(() => this.profile()?.department ?? null);
-  private readonly savedAway = computed(() => this.profile()?.away ?? null, { equal: sameAway });
-
-  // The fields of the form. Each one starts from the profile and keeps what the user types; when
-  // its field of the profile changes (a save of this page), it takes the new value.
-  protected readonly jobTitle = linkedSignal(() => this.savedJobTitle());
-  protected readonly department = linkedSignal(() => this.savedDepartment());
-  protected readonly away = linkedSignal(() => this.savedAway() !== null);
-  protected readonly until = linkedSignal(() => this.savedAway()?.until ?? today());
-  protected readonly message = linkedSignal(() => this.savedAway()?.message ?? '');
+  // The fields of the form. Each one starts from its field of the profile and keeps what the user
+  // types; a save gives a new profile, and they start from it again.
+  protected readonly jobTitle = linkedSignal(() => this.profile()?.jobTitle ?? '');
+  protected readonly department = linkedSignal(() => this.profile()?.department ?? null);
+  protected readonly away = linkedSignal(() => !!this.profile()?.away);
+  protected readonly until = linkedSignal(() => this.profile()?.away?.until ?? today());
+  protected readonly message = linkedSignal(() => this.profile()?.away?.message ?? '');
 
   protected readonly saving = signal(false);
   protected readonly saved = signal(false);
-  protected readonly error = signal('');
+  /** Why the last save failed. It goes as soon as the user changes something. */
+  protected readonly error = linkedSignal({ source: () => this.patch(), computation: () => '' });
 
   /** What a save sends: the fields that differ from the profile, and nothing else. */
   private readonly patch = computed<TeamProfilePatch>(() => {
@@ -504,6 +548,7 @@ export class WorkPage {
     };
   });
 
+  /** Is there something to save? */
   protected readonly dirty = computed(() => Object.keys(this.patch()).length > 0);
 
   protected readonly statusText = computed(() => {
@@ -512,14 +557,25 @@ export class WorkPage {
     return this.saved() ? 'Saved.' : '';
   });
 
+  constructor() {
+    // The changes of this page wait for Save, so the profile has to know of them: it asks before
+    // they are lost, when the user chooses another tab or closes the window.
+    this.state.addForm({
+      dirty: this.dirty,
+      save: () => this.save(),
+      revert: () => this.revert(),
+    });
+  }
+
   /**
    * Save: the patch goes to `save` of the store as it is, with the fields of the application. The
    * answer of the store is then the profile of every page (and `saved` of the window gets it).
    * The call never throws: a refusal, or a store that failed, is `{ status: 'error' }`.
+   * `true` when the changes were saved. `false`: the user stays here, and the page says why.
    */
-  protected async save(event: Event): Promise<void> {
-    event.preventDefault();
-    if (!this.dirty() || this.state.busy()) return;
+  protected async save(event?: Event): Promise<boolean> {
+    event?.preventDefault();
+    if (!this.dirty() || this.state.busy()) return false;
     this.saving.set(true);
     this.saved.set(false);
     this.error.set('');
@@ -527,6 +583,7 @@ export class WorkPage {
     this.saving.set(false);
     if (result.status === 'ok') this.saved.set(true);
     else this.error.set(failureText(result));
+    return result.status === 'ok';
   }
 
   /** Revert: the fields as the profile has them. */
@@ -535,10 +592,9 @@ export class WorkPage {
     if (!profile) return;
     this.jobTitle.set(profile.jobTitle);
     this.department.set(profile.department);
-    this.away.set(profile.away != null);
+    this.away.set(!!profile.away);
     this.until.set(profile.away?.until ?? today());
     this.message.set(profile.away?.message ?? '');
-    this.error.set('');
   }
 }
 

@@ -75,6 +75,74 @@
                 }
             }
         },
+        "tutorial-012": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/012-what-a-tab-can-hold",
+            "sourceRoot": "tutorials/012-what-a-tab-can-hold/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/012-what-a-tab-can-hold/src/main.ts",
+                        "index": "tutorials/012-what-a-tab-can-hold/src/index.html",
+                        "tsConfig": "tutorials/012-what-a-tab-can-hold/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/012-what-a-tab-can-hold/public"
+                            }
+                        ],
+                        "styles": ["tutorials/012-what-a-tab-can-hold/src/styles.scss"],
+                        "outputPath": "dist/tutorials/012-what-a-tab-can-hold"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30012
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-012:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-012:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
         "tutorial-015": {
             "projectType": "application",
             "schematics": {
@@ -477,6 +545,74 @@
                         },
                         "development": {
                             "buildTarget": "tutorial-030:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
+        "tutorial-031": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/031-your-own-colors",
+            "sourceRoot": "tutorials/031-your-own-colors/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/031-your-own-colors/src/main.ts",
+                        "index": "tutorials/031-your-own-colors/src/index.html",
+                        "tsConfig": "tutorials/031-your-own-colors/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/031-your-own-colors/public"
+                            }
+                        ],
+                        "styles": ["tutorials/031-your-own-colors/src/styles.scss"],
+                        "outputPath": "dist/tutorials/031-your-own-colors"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30031
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-031:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-031:build:development"
                         }
                     },
                     "defaultConfiguration": "development"
@@ -891,6 +1027,142 @@
                 }
             }
         },
+        "tutorial-046": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/046-two-engines-on-one-page",
+            "sourceRoot": "tutorials/046-two-engines-on-one-page/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/046-two-engines-on-one-page/src/main.ts",
+                        "index": "tutorials/046-two-engines-on-one-page/src/index.html",
+                        "tsConfig": "tutorials/046-two-engines-on-one-page/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/046-two-engines-on-one-page/public"
+                            }
+                        ],
+                        "styles": ["tutorials/046-two-engines-on-one-page/src/styles.scss"],
+                        "outputPath": "dist/tutorials/046-two-engines-on-one-page"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30046
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-046:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-046:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
+        "tutorial-047": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/047-the-menu-of-a-tab",
+            "sourceRoot": "tutorials/047-the-menu-of-a-tab/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/047-the-menu-of-a-tab/src/main.ts",
+                        "index": "tutorials/047-the-menu-of-a-tab/src/index.html",
+                        "tsConfig": "tutorials/047-the-menu-of-a-tab/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/047-the-menu-of-a-tab/public"
+                            }
+                        ],
+                        "styles": ["tutorials/047-the-menu-of-a-tab/src/styles.scss"],
+                        "outputPath": "dist/tutorials/047-the-menu-of-a-tab"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30047
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-047:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-047:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
         "tutorial-050": {
             "projectType": "application",
             "schematics": {
@@ -953,6 +1225,74 @@
                         },
                         "development": {
                             "buildTarget": "tutorial-050:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
+        "tutorial-051": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/051-navigation",
+            "sourceRoot": "tutorials/051-navigation/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/051-navigation/src/main.ts",
+                        "index": "tutorials/051-navigation/src/index.html",
+                        "tsConfig": "tutorials/051-navigation/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/051-navigation/public"
+                            }
+                        ],
+                        "styles": ["tutorials/051-navigation/src/styles.scss"],
+                        "outputPath": "dist/tutorials/051-navigation"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30051
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-051:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-051:build:development"
                         }
                     },
                     "defaultConfiguration": "development"
@@ -1435,6 +1775,74 @@
                 }
             }
         },
+        "tutorial-092": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/092-ribbon-control-of-your-own",
+            "sourceRoot": "tutorials/092-ribbon-control-of-your-own/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/092-ribbon-control-of-your-own/src/main.ts",
+                        "index": "tutorials/092-ribbon-control-of-your-own/src/index.html",
+                        "tsConfig": "tutorials/092-ribbon-control-of-your-own/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/092-ribbon-control-of-your-own/public"
+                            }
+                        ],
+                        "styles": ["tutorials/092-ribbon-control-of-your-own/src/styles.scss"],
+                        "outputPath": "dist/tutorials/092-ribbon-control-of-your-own"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30092
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-092:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-092:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
         "tutorial-100": {
             "projectType": "application",
             "schematics": {
@@ -1633,6 +2041,210 @@
                         },
                         "development": {
                             "buildTarget": "tutorial-102:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
+        "tutorial-103": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/103-tooltips",
+            "sourceRoot": "tutorials/103-tooltips/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/103-tooltips/src/main.ts",
+                        "index": "tutorials/103-tooltips/src/index.html",
+                        "tsConfig": "tutorials/103-tooltips/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/103-tooltips/public"
+                            }
+                        ],
+                        "styles": ["tutorials/103-tooltips/src/styles.scss"],
+                        "outputPath": "dist/tutorials/103-tooltips"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30103
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-103:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-103:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
+        "tutorial-104": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/104-a-document-editor",
+            "sourceRoot": "tutorials/104-a-document-editor/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/104-a-document-editor/src/main.ts",
+                        "index": "tutorials/104-a-document-editor/src/index.html",
+                        "tsConfig": "tutorials/104-a-document-editor/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/104-a-document-editor/public"
+                            }
+                        ],
+                        "styles": ["tutorials/104-a-document-editor/src/styles.scss"],
+                        "outputPath": "dist/tutorials/104-a-document-editor"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30104
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-104:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-104:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
+        "tutorial-105": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/105-a-field-of-your-own",
+            "sourceRoot": "tutorials/105-a-field-of-your-own/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/105-a-field-of-your-own/src/main.ts",
+                        "index": "tutorials/105-a-field-of-your-own/src/index.html",
+                        "tsConfig": "tutorials/105-a-field-of-your-own/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/105-a-field-of-your-own/public"
+                            }
+                        ],
+                        "styles": ["tutorials/105-a-field-of-your-own/src/styles.scss"],
+                        "outputPath": "dist/tutorials/105-a-field-of-your-own"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30105
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-105:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-105:build:development"
                         }
                     },
                     "defaultConfiguration": "development"
@@ -3203,6 +3815,618 @@
                 }
             }
         },
+        "tutorial-141": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/141-columns-and-rows",
+            "sourceRoot": "tutorials/141-columns-and-rows/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/141-columns-and-rows/src/main.ts",
+                        "index": "tutorials/141-columns-and-rows/src/index.html",
+                        "tsConfig": "tutorials/141-columns-and-rows/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/141-columns-and-rows/public"
+                            }
+                        ],
+                        "styles": ["tutorials/141-columns-and-rows/src/styles.scss"],
+                        "outputPath": "dist/tutorials/141-columns-and-rows"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30141
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-141:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-141:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
+        "tutorial-142": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/142-separators",
+            "sourceRoot": "tutorials/142-separators/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/142-separators/src/main.ts",
+                        "index": "tutorials/142-separators/src/index.html",
+                        "tsConfig": "tutorials/142-separators/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/142-separators/public"
+                            }
+                        ],
+                        "styles": ["tutorials/142-separators/src/styles.scss"],
+                        "outputPath": "dist/tutorials/142-separators"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30142
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-142:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-142:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
+        "tutorial-143": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/143-group-boxes",
+            "sourceRoot": "tutorials/143-group-boxes/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/143-group-boxes/src/main.ts",
+                        "index": "tutorials/143-group-boxes/src/index.html",
+                        "tsConfig": "tutorials/143-group-boxes/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/143-group-boxes/public"
+                            }
+                        ],
+                        "styles": ["tutorials/143-group-boxes/src/styles.scss"],
+                        "outputPath": "dist/tutorials/143-group-boxes"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30143
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-143:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-143:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
+        "tutorial-144": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/144-cards",
+            "sourceRoot": "tutorials/144-cards/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/144-cards/src/main.ts",
+                        "index": "tutorials/144-cards/src/index.html",
+                        "tsConfig": "tutorials/144-cards/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/144-cards/public"
+                            }
+                        ],
+                        "styles": ["tutorials/144-cards/src/styles.scss"],
+                        "outputPath": "dist/tutorials/144-cards"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30144
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-144:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-144:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
+        "tutorial-145": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/145-expanders-and-accordions",
+            "sourceRoot": "tutorials/145-expanders-and-accordions/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/145-expanders-and-accordions/src/main.ts",
+                        "index": "tutorials/145-expanders-and-accordions/src/index.html",
+                        "tsConfig": "tutorials/145-expanders-and-accordions/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/145-expanders-and-accordions/public"
+                            }
+                        ],
+                        "styles": ["tutorials/145-expanders-and-accordions/src/styles.scss"],
+                        "outputPath": "dist/tutorials/145-expanders-and-accordions"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30145
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-145:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-145:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
+        "tutorial-146": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/146-pages-with-tabs",
+            "sourceRoot": "tutorials/146-pages-with-tabs/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/146-pages-with-tabs/src/main.ts",
+                        "index": "tutorials/146-pages-with-tabs/src/index.html",
+                        "tsConfig": "tutorials/146-pages-with-tabs/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/146-pages-with-tabs/public"
+                            }
+                        ],
+                        "styles": ["tutorials/146-pages-with-tabs/src/styles.scss"],
+                        "outputPath": "dist/tutorials/146-pages-with-tabs"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30146
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-146:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-146:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
+        "tutorial-147": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/147-pages-from-data",
+            "sourceRoot": "tutorials/147-pages-from-data/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/147-pages-from-data/src/main.ts",
+                        "index": "tutorials/147-pages-from-data/src/index.html",
+                        "tsConfig": "tutorials/147-pages-from-data/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/147-pages-from-data/public"
+                            }
+                        ],
+                        "styles": ["tutorials/147-pages-from-data/src/styles.scss"],
+                        "outputPath": "dist/tutorials/147-pages-from-data"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30147
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-147:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-147:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
+        "tutorial-148": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/148-resizable-panes",
+            "sourceRoot": "tutorials/148-resizable-panes/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/148-resizable-panes/src/main.ts",
+                        "index": "tutorials/148-resizable-panes/src/index.html",
+                        "tsConfig": "tutorials/148-resizable-panes/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/148-resizable-panes/public"
+                            }
+                        ],
+                        "styles": ["tutorials/148-resizable-panes/src/styles.scss"],
+                        "outputPath": "dist/tutorials/148-resizable-panes"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30148
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-148:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-148:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
+        "tutorial-149": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/149-a-whole-page",
+            "sourceRoot": "tutorials/149-a-whole-page/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/149-a-whole-page/src/main.ts",
+                        "index": "tutorials/149-a-whole-page/src/index.html",
+                        "tsConfig": "tutorials/149-a-whole-page/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/149-a-whole-page/public"
+                            }
+                        ],
+                        "styles": ["tutorials/149-a-whole-page/src/styles.scss"],
+                        "outputPath": "dist/tutorials/149-a-whole-page"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30149
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-149:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-149:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
         "tutorial-150": {
             "projectType": "application",
             "schematics": {
@@ -4767,6 +5991,414 @@
                 }
             }
         },
+        "tutorial-174": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/174-gauges",
+            "sourceRoot": "tutorials/174-gauges/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/174-gauges/src/main.ts",
+                        "index": "tutorials/174-gauges/src/index.html",
+                        "tsConfig": "tutorials/174-gauges/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/174-gauges/public"
+                            }
+                        ],
+                        "styles": ["tutorials/174-gauges/src/styles.scss"],
+                        "outputPath": "dist/tutorials/174-gauges"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30174
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-174:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-174:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
+        "tutorial-175": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/175-knobs",
+            "sourceRoot": "tutorials/175-knobs/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/175-knobs/src/main.ts",
+                        "index": "tutorials/175-knobs/src/index.html",
+                        "tsConfig": "tutorials/175-knobs/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/175-knobs/public"
+                            }
+                        ],
+                        "styles": ["tutorials/175-knobs/src/styles.scss"],
+                        "outputPath": "dist/tutorials/175-knobs"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30175
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-175:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-175:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
+        "tutorial-176": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/176-range-sliders",
+            "sourceRoot": "tutorials/176-range-sliders/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/176-range-sliders/src/main.ts",
+                        "index": "tutorials/176-range-sliders/src/index.html",
+                        "tsConfig": "tutorials/176-range-sliders/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/176-range-sliders/public"
+                            }
+                        ],
+                        "styles": ["tutorials/176-range-sliders/src/styles.scss"],
+                        "outputPath": "dist/tutorials/176-range-sliders"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30176
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-176:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-176:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
+        "tutorial-177": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/177-a-day-and-a-time",
+            "sourceRoot": "tutorials/177-a-day-and-a-time/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/177-a-day-and-a-time/src/main.ts",
+                        "index": "tutorials/177-a-day-and-a-time/src/index.html",
+                        "tsConfig": "tutorials/177-a-day-and-a-time/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/177-a-day-and-a-time/public"
+                            }
+                        ],
+                        "styles": ["tutorials/177-a-day-and-a-time/src/styles.scss"],
+                        "outputPath": "dist/tutorials/177-a-day-and-a-time"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30177
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-177:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-177:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
+        "tutorial-178": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/178-templates-of-your-own",
+            "sourceRoot": "tutorials/178-templates-of-your-own/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/178-templates-of-your-own/src/main.ts",
+                        "index": "tutorials/178-templates-of-your-own/src/index.html",
+                        "tsConfig": "tutorials/178-templates-of-your-own/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/178-templates-of-your-own/public"
+                            }
+                        ],
+                        "styles": ["tutorials/178-templates-of-your-own/src/styles.scss"],
+                        "outputPath": "dist/tutorials/178-templates-of-your-own"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30178
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-178:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-178:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
+        "tutorial-179": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/179-displays-and-lamps",
+            "sourceRoot": "tutorials/179-displays-and-lamps/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/179-displays-and-lamps/src/main.ts",
+                        "index": "tutorials/179-displays-and-lamps/src/index.html",
+                        "tsConfig": "tutorials/179-displays-and-lamps/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/179-displays-and-lamps/public"
+                            }
+                        ],
+                        "styles": ["tutorials/179-displays-and-lamps/src/styles.scss"],
+                        "outputPath": "dist/tutorials/179-displays-and-lamps"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30179
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-179:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-179:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
         "tutorial-181": {
             "projectType": "application",
             "schematics": {
@@ -4897,6 +6529,142 @@
                         },
                         "development": {
                             "buildTarget": "tutorial-182:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
+        "tutorial-183": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/183-a-property-grid",
+            "sourceRoot": "tutorials/183-a-property-grid/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/183-a-property-grid/src/main.ts",
+                        "index": "tutorials/183-a-property-grid/src/index.html",
+                        "tsConfig": "tutorials/183-a-property-grid/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/183-a-property-grid/public"
+                            }
+                        ],
+                        "styles": ["tutorials/183-a-property-grid/src/styles.scss"],
+                        "outputPath": "dist/tutorials/183-a-property-grid"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30183
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-183:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-183:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
+        "tutorial-184": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/184-a-language-of-your-own",
+            "sourceRoot": "tutorials/184-a-language-of-your-own/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/184-a-language-of-your-own/src/main.ts",
+                        "index": "tutorials/184-a-language-of-your-own/src/index.html",
+                        "tsConfig": "tutorials/184-a-language-of-your-own/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/184-a-language-of-your-own/public"
+                            }
+                        ],
+                        "styles": ["tutorials/184-a-language-of-your-own/src/styles.scss"],
+                        "outputPath": "dist/tutorials/184-a-language-of-your-own"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30184
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-184:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-184:build:development"
                         }
                     },
                     "defaultConfiguration": "development"
@@ -5441,6 +7209,211 @@
                         },
                         "development": {
                             "buildTarget": "tutorial-197:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
+        "tutorial-198": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/198-a-sign-up-form",
+            "sourceRoot": "tutorials/198-a-sign-up-form/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/198-a-sign-up-form/src/main.ts",
+                        "index": "tutorials/198-a-sign-up-form/src/index.html",
+                        "tsConfig": "tutorials/198-a-sign-up-form/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/198-a-sign-up-form/public"
+                            }
+                        ],
+                        "styles": ["tutorials/198-a-sign-up-form/src/styles.scss"],
+                        "outputPath": "dist/tutorials/198-a-sign-up-form"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30198
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-198:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-198:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
+        "tutorial-199": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/199-an-identity-provider",
+            "sourceRoot": "tutorials/199-an-identity-provider/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/199-an-identity-provider/src/main.ts",
+                        "index": "tutorials/199-an-identity-provider/src/index.html",
+                        "tsConfig": "tutorials/199-an-identity-provider/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/199-an-identity-provider/public"
+                            }
+                        ],
+                        "styles": ["tutorials/199-an-identity-provider/src/styles.scss"],
+                        "outputPath": "dist/tutorials/199-an-identity-provider"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30199
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-199:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-199:build:development"
+                        }
+                    },
+                    "defaultConfiguration": "development"
+                }
+            }
+        },
+        "tutorial-200": {
+            "projectType": "application",
+            "schematics": {
+                "@schematics/angular:component": {
+                    "style": "scss"
+                }
+            },
+            "root": "tutorials/200-keycloak",
+            "sourceRoot": "tutorials/200-keycloak/src",
+            "prefix": "app",
+            "architect": {
+                "build": {
+                    "builder": "@angular/build:application",
+                    "options": {
+                        "browser": "tutorials/200-keycloak/src/main.ts",
+                        "index": "tutorials/200-keycloak/src/index.html",
+                        "tsConfig": "tutorials/200-keycloak/tsconfig.app.json",
+                        "inlineStyleLanguage": "scss",
+                        "assets": [
+                            {
+                                "glob": "**/*",
+                                "input": "tutorials/200-keycloak/public"
+                            }
+                        ],
+                        "styles": ["tutorials/200-keycloak/src/styles.scss"],
+                        "outputPath": "dist/tutorials/200-keycloak"
+                    },
+                    "configurations": {
+                        "production": {
+                            "budgets": [
+                                {
+                                    "type": "initial",
+                                    "maximumWarning": "1MB",
+                                    "maximumError": "2MB"
+                                },
+                                {
+                                    "type": "anyComponentStyle",
+                                    "maximumWarning": "4kB",
+                                    "maximumError": "8kB"
+                                }
+                            ],
+                            "outputHashing": "all"
+                        },
+                        "development": {
+                            "optimization": false,
+                            "extractLicenses": false,
+                            "sourceMap": true
+                        }
+                    },
+                    "defaultConfiguration": "production"
+                },
+                "serve": {
+                    "builder": "@angular/build:dev-server",
+                    "options": {
+                        "port": 30200,
+                        "proxyConfig": "tutorials/200-keycloak/src/proxy.conf.json"
+                    },
+                    "configurations": {
+                        "production": {
+                            "buildTarget": "tutorial-200:build:production"
+                        },
+                        "development": {
+                            "buildTarget": "tutorial-200:build:development"
                         }
                     },
                     "defaultConfiguration": "development"

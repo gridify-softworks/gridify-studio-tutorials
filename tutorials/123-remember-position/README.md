@@ -126,7 +126,7 @@ The block lists the tool tabs of the default layout that have a tag, with their 
 
 ### Step 4: the switch
 
-Remembering the places is the setting `rememberPosition` of `GrdEngineSettings`, on by default. Nothing has to be written to have it. The switch is only there to turn it off and see the difference. Keep the settings in a field:
+Remembering the places is the setting `rememberPosition` of `GrdEngineSettings`, on by default. Nothing has to be written to have it. The switch is only there to turn it off and see the difference. It decides only where a tool that the user closed comes back when it is opened again; it does not decide what is saved. The tabs that are open stay where the user put them, also after F5, with the switch on or off: the layout is saved all the same (`setAutoSaveLayout(true)`). So the item is called by what it does, **Closed tools come back to their place**. Keep the settings in a field:
 
 ```ts
   private readonly settings = inject(GrdEngineSettings);
@@ -137,7 +137,7 @@ and add an item with a check mark after the tools:
 ```ts
         { separator: true },
         {
-          label: 'Remember the &position',
+          label: '&Closed tools come back to their place',
           checked: this.settings.rememberPosition(),
           run: () => this.settings.setRememberPosition(!this.settings.rememberPosition()),
         },
@@ -155,11 +155,11 @@ Your own application, made by these steps, runs with `ng serve` in its folder, o
 
 ## Try it
 
-1. **The start.** Explorer is on the left, Output under the documents, Properties on the right. Open **View**: the three tools have a check mark, and so has **Remember the position**.
+1. **The start.** Explorer is on the left, Output under the documents, Properties on the right. Open **View**: the three tools have a check mark, and so has **Closed tools come back to their place**.
 2. **Close and open.** Choose **View › Output**: Output closes, and the panel at the bottom goes with it. Choose **View › Output** again: it is back under the documents, as high as before, and as it was in the default layout: the same icon (the one of the tools, as it has none of its own) and the same text.
 3. **Where it was last.** Drag the _Output_ tab onto the Properties panel and drop it on the anchor in the middle: Output is now a tab next to Properties. Close it with its cross, then choose **View › Output**. It comes back next to Properties, not to the bottom: the place is where the tool was when it was closed, not where it started.
 4. **After F5.** Choose **View › Explorer**: the left panel is gone, and the others take its room. **Press F5.** Explorer is still closed and Output is still next to Properties. Choose **View › Explorer**: it comes back on the left, as wide as before. Its place was saved with the layout.
-5. **Without the memory.** Choose **View › Remember the position** (the check mark goes). Choose **View › Explorer** twice, to close it and open it again. This time it does not go to the left: it gets a new panel at the right end, where any new tool goes. Choose **View › Remember the position** again to turn the memory back on. The switch itself is not saved: after F5 it is on again.
+5. **Without the memory.** Choose **View › Closed tools come back to their place** (the check mark goes). Choose **View › Explorer** twice, to close it and open it again. This time it does not go to the left: it gets a new panel at the right end, where any new tool goes. The tabs that stay open are not touched: move one and press F5, and it is where you put it, because the layout is saved as before. Choose **View › Closed tools come back to their place** again to turn the memory back on. The switch itself is not saved: after F5 it is on again.
 6. **Reset.** **File › Reset layout** brings the default layout back and forgets the places.
 7. **See it.** In the developer tools, _Application › Local storage › http://localhost:30123_, the key `tutorial-123-layout` has `closedTabs` while a tool is closed: one place for each closed tag.
 
@@ -303,7 +303,7 @@ export class App {
         { source: 'grd:tools' },
         { separator: true },
         {
-          label: 'Remember the &position',
+          label: '&Closed tools come back to their place',
           checked: this.settings.rememberPosition(),
           run: () => this.settings.setRememberPosition(!this.settings.rememberPosition()),
         },
@@ -387,11 +387,10 @@ The quick way: `npm run tutorial:eject 123 path/to/new-folder` in the root of th
 
    Accept the defaults for any other question.
 
-2. Install the library. While Gridify is not on npm, the library is the package `dist/studio-community` of the repository, packed into a file (see step 2 of 010, also about the `.npmrc`):
+2. Install the library from npm (see step 2 of 010, also about the `.npmrc`):
 
    ```
-   npm pack path/to/gridify/dist/studio-community
-   npm i ./gridify-studio-0.0.0.tgz
+   npm install @gridify/studio
    ```
 
 3. In `angular.json`, raise the `initial` budget of the production build (`maximumWarning: 1MB`, `maximumError: 2MB`; the starter budget of 500 kB is too small for the library).

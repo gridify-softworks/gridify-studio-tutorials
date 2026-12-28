@@ -7,9 +7,12 @@ import { GrdAppHeader, GrdAuth, GrdButton, grdUserName } from '@gridify/studio';
   imports: [GrdAppHeader, GrdButton, RouterLink, RouterLinkActive, RouterOutlet],
   template: `
     <grd-app-header productName="Orders" subtitle="Tutorial 190" preferences="theme density">
-      <!-- Who is signed in. auth.user() is a signal: this part follows every sign-in and sign-out. -->
+      <!--
+        Who is signed in. Both are signals, so this part follows every sign-in and sign-out.
+        isAuthenticated() is asked too: a session that has ended (see 193) keeps its user.
+      -->
       <div grdAppHeaderEnd class="who">
-        @if (auth.user(); as user) {
+        @if (auth.isAuthenticated() && auth.user(); as user) {
           <span>Signed in as {{ nameOf(user) }}</span>
           <grd-button label="Sign out" (pressed)="signOut()" />
         } @else {

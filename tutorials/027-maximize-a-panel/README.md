@@ -74,7 +74,7 @@ The shell, a collapsed panel, a panel in a collapsed group and the only panel of
         },
 ```
 
-`maximizable` overrides the setting in both directions, and the active tab of the panel counts (as for `collapseFeature`): while Pinned notes is the active tab, the panel of the documents has no button. The Layout editor has the property too (Inspector, Behavior).
+`maximizable` overrides the setting in both directions, and the active tab of the panel counts (as for `collapseFeature`): while Pinned notes is the active tab, the panel of the documents has no button, and a maximized panel of the documents goes back to its place when Pinned notes becomes its active tab. The Layout editor has the property too (Inspector, Behavior).
 
 ### Step 3: from the code
 
@@ -117,24 +117,24 @@ View › Maximize the document maximizes the panel of the active document, or re
 
 The `reason` of `panelRestored`:
 
-| `reason`  | The panel went back because                                                                   |
-| --------- | --------------------------------------------------------------------------------------------- |
-| `user`    | the user restored it: the button, a double-click, Restore in the menu of a tab, Ctrl+M or Esc |
-| `api`     | `api.restorePanel()`, or `api.maximizePanel` of another panel                                 |
-| `drag`    | a tab began to be dragged: the drag needs the places to drop on                               |
-| `reveal`  | a tab of another panel was activated, opened or docked (View › Show the properties does it)   |
-| `layout`  | another layout came: a load, a reset (View › Reset layout), `setDefaultLayout`                |
-| `gone`    | the panel cannot fill the core any more: its last tab was closed or moved, it was collapsed   |
-| `setting` | the setting (View › Panels that can be maximized) does not allow it any more                  |
+| `reason`  | The panel went back because                                                                                     |
+| --------- | --------------------------------------------------------------------------------------------------------------- |
+| `user`    | the user restored it: the button, a double-click, Restore in the menu of a tab, Ctrl+M or Esc                   |
+| `api`     | `api.restorePanel()`, or `api.maximizePanel` of another panel                                                   |
+| `drag`    | a tab began to be dragged: the drag needs the places to drop on                                                 |
+| `reveal`  | a tab of another panel was activated, opened or docked (View › Show the properties does it)                     |
+| `layout`  | another layout came: a load, a reset (View › Reset layout), `setDefaultLayout`                                  |
+| `gone`    | the panel cannot fill the core any more: its last tab was closed or moved, it was collapsed                     |
+| `setting` | the setting (View › Panels that can be maximized), or the active tab (Pinned notes), does not allow it any more |
 
-A document that opens while a panel of documents is maximized goes into that panel, the usual place of a new document, and the panel stays maximized.
+A document that opens while a panel of documents is maximized goes into that panel, the usual place of a new document, and the panel stays maximized, unless that document may not be maximized itself (then the panel goes back, `setting`).
 
 ## Try it
 
 1. Double-click the tab Welcome: the documents fill the window. Switch to report.md and scroll it.
 2. Press the button at the right end of the header: the files, the properties and the output are back, as they were.
 3. Click the tab report.md, press Ctrl+M, then Esc.
-4. Click Pinned notes: the header has no button, and a double-click does nothing.
+4. Click Pinned notes: the header has no button, and a double-click does nothing. Maximize the documents with Welcome, then click Pinned notes: they go back (`setting`), because that tab says no.
 5. Press the button of the Output panel: a tool fills the window, because its tab says `maximizable: true`.
 6. View › Show the properties: the panels come back by themselves (`reveal` in the status bar).
 7. Maximize the documents again and drag the tab report.md: the panels are back the moment the drag begins, with every place to drop on (`drag`).

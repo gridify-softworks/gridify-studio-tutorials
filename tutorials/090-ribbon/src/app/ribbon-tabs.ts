@@ -17,6 +17,7 @@ const STYLE_CHOICES: GrdRibbonChoice[] = Object.entries(STYLES).map(([value, sty
   label: value[0].toUpperCase() + value.slice(1),
   preview: 'Aa',
   style: {
+    'font-size': `${style.size ?? 14}pt`,
     'font-family': style.font ?? 'Georgia',
     'font-weight': style.bold ? '700' : '400',
     'font-style': style.italic ? 'italic' : 'normal',

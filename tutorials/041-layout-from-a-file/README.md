@@ -14,7 +14,7 @@ npm run tutorial 041
 
 In the root of the repository: one `npm i` there is enough for all the tutorials, and every tutorial has an address of its own (see [the tutorials](../README.md)).
 
-Open http://localhost:30041. The panels come from `src/app/layout.json`. Choose **Layout › The layout from the server**: the application fetches `public/layouts/compact.json` and the engine shows that layout instead (the documents above, the tools Explorer and Output in one panel below). **Layout › The layout of the build** brings the first one back, **Layout › A file of another application** names a component that this application does not have (the loader reports it, and the layout stays), and **Layout › A file that is not there** shows what happens when a file cannot be loaded. The tool **Output** lists what the application did.
+Open http://localhost:30041. The panels come from `src/app/layout.json`. Choose **Layout › The layout from the server**: the application fetches `public/layouts/compact.json` and the engine shows that layout instead (the documents above, the tools Explorer and Output in one panel below; the Explorer, Welcome and Output are the same components as before, because the new layout has them too). **Layout › The layout of the build** brings the first one back, **Layout › A file of another application** names a component that this application does not have (the loader reports it, and the layout stays), and **Layout › A file that is not there** shows what happens when a file cannot be loaded. The tool **Output** lists what the application did.
 
 ## The file of the editor
 
@@ -146,4 +146,4 @@ A file that comes from the server can name only the components that the applicat
 
 ## The components
 
-`explorer.component.ts`, `welcome.component.ts` and `output.component.ts` are the components of the three keys. The tool Output shows the lines of `layout-log.ts`, a service: a tab is made again when another layout replaces the tabs, so what it shows lives outside of it.
+`explorer.component.ts`, `welcome.component.ts` and `output.component.ts` are the components of the three keys. The tool Output shows the lines of `layout-log.ts`, a service, so what it shows lives outside of the tab. Another layout keeps the component of a tab that it has too (both files of this tutorial have the Explorer, Welcome and the Output, so they go on when the file changes), but a layout without the Output closes it, and so does the user.

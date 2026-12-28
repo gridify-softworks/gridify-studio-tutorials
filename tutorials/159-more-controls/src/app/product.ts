@@ -29,4 +29,6 @@ export class ProductStore {
   readonly sizes = signal<readonly string[]>(['250 g']);
   readonly color = signal('#c2410c');
   readonly shops = signal<readonly string[]>(['old-town', 'online']);
+  /** The pictures that the user chose: the files themselves, nothing is sent anywhere. */
+  readonly photos = signal<readonly File[]>([]);
 }

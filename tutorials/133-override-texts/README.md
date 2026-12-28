@@ -37,7 +37,7 @@ Add `GrdAppHeader` to the imports of `App` and put the header above the menu bar
 
 The library does not look its texts up by their English words, but by keys under `grd.*` (`grd.dock.emptyTitle` is "No open documents"). To change a text you need its key. Three ways to find it:
 
-- **The dictionary.** `GRD_LIB_EN`, `GRD_LIB_DE` and `GRD_LIB_JA` are exported from `@gridify/studio`. Search them for the text you see, in the language you see it in.
+- **The help of the library.** The package on npm is compiled, so the dictionaries that `@gridify/studio` exports (`GRD_LIB_EN`, `GRD_LIB_DE` and `GRD_LIB_JA`) are not there to read, but the chapter _Texts_ of the reference in the package (`node_modules/@gridify/studio/REFERENCE.md`) lists the English texts with their keys. The playground shows all three dictionaries side by side, each text under the component or the service that shows it: _Help › Reference › Texts_. Its search (Ctrl+K) finds a text in any of them: type the text you see, in the language you see it in.
 - **A tool that searches them.** The tutorial has one, **Find a text** on the right (`src/app/text-finder.ts`, step 5). Type a piece of a text you see and it lists the keys whose text has it, in the language of the screen. A text the company changed is marked _company_, with the text of the library under it.
 - **The developer tools.** The engine draws its tabs, buttons and windows itself, and every text it puts there carries its key: the cross of a tab has `data-grd-i18n="title:grd.tab.close;aria-label:grd.tab.close"`. Inspect the element and read the key.
 
@@ -526,11 +526,10 @@ The quick way: `npm run tutorial:eject 133 path/to/new-folder` in the root of th
 
    Accept the defaults for any other question.
 
-2. Install the library. While Gridify is not on npm, the library is the package `dist/studio-community` of the repository, packed into a file (see step 2 of 010, also about the `.npmrc`):
+2. Install the library from npm (see step 2 of 010, also about the `.npmrc`):
 
    ```
-   npm pack path/to/gridify/dist/studio-community
-   npm i ./gridify-studio-0.0.0.tgz
+   npm install @gridify/studio
    ```
 
 3. In `angular.json`, raise the `initial` budget of the production build (`maximumWarning: 1.5MB`, `maximumError: 2MB`; the starter budget of 500 kB is too small for the library and its dictionaries).

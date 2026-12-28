@@ -9,7 +9,7 @@ import { CatalogState } from './catalog-state';
     @if (product(); as found) {
       <p class="path">{{ found.path.join(' › ') }}</p>
       <h2>{{ found.node.label }}</h2>
-      <p class="price">{{ euro(found.node.price ?? 0) }}</p>
+      <p class="price">{{ euro(price()) }}</p>
       <p>{{ inOrder() ? 'It is checked in the catalog.' : 'It is not checked in the catalog.' }}</p>
     }
   `,
@@ -38,6 +38,8 @@ export class ProductPage {
   private readonly state = inject(CatalogState);
   protected readonly euro = euro;
   protected readonly product = computed(() => findProduct(this.id()));
+  /** The price of now: Save under the tree changes it, and the page shows it at once. */
+  protected readonly price = computed(() => this.state.prices().get(this.id()) ?? 0);
   /** The page reads the same state as the tree: check the product there, and this line changes. */
   protected readonly inOrder = computed(() => this.state.checked().has(this.id()));
 }

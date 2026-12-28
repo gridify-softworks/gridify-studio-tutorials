@@ -92,7 +92,7 @@ and sets the mark of its tab while the note differs from the saved one:
   }
 ```
 
-`GrdTabContext` is the tab the component is in. The engine shows the dot and tells `GrdUnsavedWork`; a tab that is closed, a layout that is reset and an engine that goes take their marks with them. (`invoices.ts` keeps the notes in memory: `saveNote` is where a real application sends the note to its server.)
+`GrdTabContext` is the tab the component is in. The engine shows the dot and tells `GrdUnsavedWork`; a tab that is closed (also by a reset of the layout, which closes the invoices: the default layout has none of them) and an engine that goes take their marks with them. (`invoices.ts` keeps the notes in memory: `saveNote` is where a real application sends the note to its server.)
 
 ### Step 3: what the application shows
 

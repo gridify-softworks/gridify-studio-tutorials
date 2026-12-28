@@ -20,7 +20,7 @@ Open http://localhost:30161, type `jana` into the field under **Name**, then pre
 
 ## Step by step
 
-Start from the application of 160 (or one made by `npm run tutorial:eject 160 path/to/new-folder` in the root of the repository). The switch of the selection and the line under the grid are not needed here: take them out, with `several`, `selection`, `opened`, `setSeveral`, `open` and `line`.
+Start from the application of 160 (or one made by `npm run tutorial:eject 160 path/to/new-folder` in the root of the repository). The switch of the selection and the line under the grid are not needed here: take them out, with `several`, `selection`, `byId`, `selectedPerson`, `opened`, `setSeveral`, `open` and `line`.
 
 ### Step 1: filterable columns
 
@@ -132,7 +132,6 @@ import {
   GrdGrid,
   GrdGridArrayDataSource,
   GrdSelect,
-  tkx,
   type GrdGridColumnDef,
   type GrdGridFilterUi,
 } from '@gridify/studio';
@@ -233,9 +232,11 @@ export class App {
     { field: 'active', header: 'Active', type: 'boolean', sortable: true, filterable: true },
   ];
 
-  protected readonly source = new GrdGridArrayDataSource<Person>(makePeople(500), {
+  /** 500 made-up people, the rows of the source. */
+  private readonly people = makePeople(500);
+
+  protected readonly source = new GrdGridArrayDataSource<Person>(this.people, {
     getRowId: (person) => person.id,
-    i18n: { text: tkx },
   });
 
   /** Where the filters are: a row of fields under the titles, a funnel in each title, or none. */

@@ -12,12 +12,21 @@ import {basename, join, resolve} from 'node:path';
 export const TUTORIALS = 'tutorials';
 /** The first port of the tutorials: a tutorial is served on this one plus its number. */
 export const TUTORIAL_PORT_BASE = 30000;
+/**
+ * What runs beside the application of a tutorial, and goes along wherever the tutorial is copied (an eject, an export): the Keycloak of 200, its `compose.yaml` and its realm in `keycloak/`, and
+ * the server of its orders in `server/`.
+ */
+export const TUTORIAL_EXTRAS = ['compose.yaml', 'keycloak', 'server'];
+/** The packages that the server of a tutorial (its folder `server/`) takes from the `package.json` of the workspace: the one of 200 checks the tokens with `jose`. The applications take none of them. */
+export const TUTORIAL_SERVER_PACKAGES = ['jose'];
+/** The addresses that the dev server of a tutorial sends on to a server beside it (`proxyConfig` of `ng serve`), when the tutorial has the file. */
+export const TUTORIAL_PROXY = 'src/proxy.conf.json';
 /** Where `@use '@gridify/studio/styles'` finds the styles of the library when the library is its source (this repository): a load path of the tutorials (see `tutorials/.dev`). */
 export const DEV_STYLE_LOAD_PATH = `${TUTORIALS}/.dev`;
 /** Where the customer test (`npm run tutorials:check`) writes its TypeScript configurations and its builds. */
 export const CHECK_DIR = 'tmp/tutorials-check';
 
-/** A tutorial: its number (`010`), its folder (`010-hello-world`), its project (`tutorial-010`), its port and the one line that describes it. */
+/** A tutorial: its number (`010`), its folder (`010-hello-world`), its project (`tutorial-010`), its port and the one line that describes it (and `proxy` in the list: has it a `TUTORIAL_PROXY`?). */
 export function tutorialOf(folder, descriptions = new Map()) {
     const number = /^(\d{3})-/.exec(folder)?.[1];
     if (!number) return null;
@@ -33,6 +42,7 @@ export function listTutorials(root) {
         .filter(entry => entry.isDirectory() && existsSync(join(dir, entry.name, 'src', 'main.ts')))
         .map(entry => tutorialOf(entry.name, descriptions))
         .filter(tutorial => tutorial !== null)
+        .map(tutorial => ({...tutorial, proxy: existsSync(join(dir, tutorial.folder, TUTORIAL_PROXY))}))
         .sort((a, b) => a.folder.localeCompare(b.folder));
 }
 
@@ -123,7 +133,7 @@ export function projectFor(tutorial, existing = undefined, dev = true) {
             serve: {
                 builder: '@angular/build:dev-server',
                 // Here (`dev`) the dev server does not prebundle the libraries (see BUILD.md, "Vývoj"): a browser that kept the old prebundled files ran two copies of Angular. The download keeps the default.
-                options: dev ? {port: tutorial.port, prebundle: false} : {port: tutorial.port},
+                options: {port: tutorial.port, ...(dev ? {prebundle: false} : {}), ...(tutorial.proxy ? {proxyConfig: at(tutorial, TUTORIAL_PROXY)} : {})},
                 configurations: {
                     production: {buildTarget: `${tutorial.project}:build:production`},
                     development: {buildTarget: `${tutorial.project}:build:development`},

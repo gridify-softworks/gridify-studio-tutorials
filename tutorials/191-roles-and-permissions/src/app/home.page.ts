@@ -15,7 +15,7 @@ interface Question {
   imports: [RouterLink],
   template: `
     <h1>Roles and permissions</h1>
-    @if (auth.user(); as user) {
+    @if (auth.isAuthenticated() && auth.user(); as user) {
       <p>
         Your roles: <code>{{ user.roles.join(', ') }}</code>
       </p>

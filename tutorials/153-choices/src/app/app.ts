@@ -86,8 +86,13 @@ const CITIES: Record<string, string[]> = {
             />
           </grd-group-box>
 
-          <grd-group-box heading="How" gap="12px">
-            <grd-toggle-group label="Transport" [options]="transports" [(value)]="transport" />
+          <grd-group-box heading="How">
+            <grd-toggle-group
+              label="Transport"
+              reserveMessageSpace
+              [options]="transports"
+              [(value)]="transport"
+            />
             <grd-multi-select
               label="Languages"
               placeholder="Choose"

@@ -1,0 +1,28 @@
+/* The themes, the density of the controls and the text styles of Gridify. */
+@use '@gridify/studio/styles';
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  font-family: var(--grd-font-main);
+}
+
+/* The clock is a custom element, not an Angular component: it brings no styles of its own, so the
+   page styles it like any other element, with the variables of the theme. */
+tutorial-clock {
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  color: var(--grd-text-main);
+  text-align: center;
+}
+
+tutorial-clock .time {
+  font-family: var(--grd-font-mono);
+  font-size: 56px;
+}
+
+tutorial-clock .zone {
+  opacity: 0.7;
+}

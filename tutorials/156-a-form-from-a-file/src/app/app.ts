@@ -149,7 +149,7 @@ export class App {
   private readonly file = signal<unknown>(null);
 
   /**
-   * The layout. The texts of the file call t() (`{"$expr": "t('Full name')"}`), the translation of the library, which the loader makes while
+   * The layout. The texts of the file call tx() (`{"$expr": "tx('Full name')"}`), the translation of the library, which the loader makes while
    * it loads: in a computed the file is loaded again when the language changes, and the form keeps its fields and what is in them.
    */
   protected readonly layout = computed(() => {

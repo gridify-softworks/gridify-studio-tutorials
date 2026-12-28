@@ -8,7 +8,7 @@ This tutorial shows how to let the user choose instead of type: one value or man
 - say yes or no (`grd-checkbox`, `grd-switch`), and require a choice (`required`);
 - give the options as data (`GrdOption`: a `value` for the code, a `label` for the user).
 
-The select, the combo box and the multi-select are text fields of 150 with a list: the label, the hint, `required`, the message and Angular forms work as they do there. The tutorial is from the series about form controls (150–159); it is the application of 150 with another page.
+The select, the combo box and the multi-select are controls of their own, each with a list, built on the same base as the text field of 150: the label, the hint, `required`, the message and Angular forms work as they do there. The tutorial is from the series about form controls (150–159); it is the application of 150 with another page.
 
 ```
 npm run tutorial 153
@@ -106,14 +106,19 @@ protected toggleActivity(option: GrdOption<string>): void {
 
 ### Step 4: one of a few
 
-Radio buttons show all the options at once; the group holds the value of the chosen one, the label and one message for the whole group. A toggle group is a row of buttons of which one is pressed, here with emoji as icons:
+Radio buttons show all the options at once; the group holds the value of the chosen one, the label and one message for the whole group. A toggle group is a row of buttons of which one is pressed, here with emoji as icons. It shows no message, and `reserveMessageSpace` keeps under it the room that a field keeps for one, so the languages under it stand level with the city in the box beside it:
 
 ```html
 <grd-radio-group label="Room" [options]="rooms" [(value)]="room" required />
 ```
 
 ```html
-<grd-toggle-group label="Transport" [options]="transports" [(value)]="transport" />
+<grd-toggle-group
+  label="Transport"
+  reserveMessageSpace
+  [options]="transports"
+  [(value)]="transport"
+/>
 ```
 
 ```ts
@@ -242,8 +247,13 @@ const CITIES: Record<string, string[]> = {
             />
           </grd-group-box>
 
-          <grd-group-box heading="How" gap="12px">
-            <grd-toggle-group label="Transport" [options]="transports" [(value)]="transport" />
+          <grd-group-box heading="How">
+            <grd-toggle-group
+              label="Transport"
+              reserveMessageSpace
+              [options]="transports"
+              [(value)]="transport"
+            />
             <grd-multi-select
               label="Languages"
               placeholder="Choose"
@@ -388,13 +398,13 @@ export class App {
 - **Select or combo box.** A select chooses only from the options, and nothing is typed. A combo box takes any text and only suggests; use it where the list cannot be complete (a city, a search). Both can take their options later from the server (`source`), with a loading line in the list.
 - **The rules see a text.** `required` and `validators` of a select see the label of the chosen option, of a multi-select the labels joined by a comma (so `required` means "at least one"), of a radio group the chosen value, and of a check box `'true'` or `''`.
 - **A list on its own keeps nothing.** `grd-listbox` is the list that the select opens, and on its own it only says what the user picked. That is why the page adds and removes the values itself.
-- **Toggle group and radio buttons** choose one of a few in the same way. The toggle group is a row of buttons for a toolbar or a short choice; the radio group has a label, a message and `required`. A toggle group keeps no room for a message under it, so the box **How** sets a gap of its own (`gap="12px"`): the other boxes need none, because their fields keep that room and it parts them (150). A toggle group with `mode="multiple"` presses several buttons (`[(values)]`), like Bold and Italic.
+- **Toggle group and radio buttons** choose one of a few in the same way. The toggle group is a row of buttons for a toolbar or a short choice; the radio group has a label, a message and `required`. A field keeps a line of room under itself for a message, and that room parts the fields of a box, so no box needs a gap of its own (150). A toggle group shows no message and keeps no room, unless `reserveMessageSpace` asks for it: then it keeps the same room as a field, so in **How** it is parted from the languages, and they stand level with the city in **Where**. A toggle group with `mode="multiple"` presses several buttons (`[(values)]`), like Bold and Italic.
 
 ## What you get without writing any of it
 
 - **The keys**: a letter chooses in a closed select; the arrows, Home, End, Page Up and Page Down move in an open list; Enter and Space choose; Esc closes. The arrows move between the radio buttons and between the buttons of a toggle group.
 - **One shape**: the open list of a select looks like one box with the field, in the color of the focus or of the validation.
-- **The chips**: as many as fit the field, and one chip `+N` for the rest.
+- **The chips**: three at most (`maxChips` sets another limit), fewer when they do not fit the field, and one chip `+N` for the rest.
 - **Accessibility**: the select and the combo box are `combobox`es, the lists `listbox`es with their options, the radio group a `radiogroup`, a pressed toggle button `aria-pressed`; one message for a whole group.
 - **The theme and the density**, as in 150.
 
