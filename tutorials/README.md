@@ -9,6 +9,8 @@ npm run tutorial 010
 
 `npm run tutorial 010` serves the tutorial `010-hello-world` and opens http://localhost:30010 in the browser. `npm run tutorials` lists them all, with their addresses.
 
+To see a tutorial without installing anything, open its page on [gridify.dev/tutorials](https://gridify.dev/tutorials/): it runs there in the browser (Live preview), and its project can be downloaded alone.
+
 ## What you need
 
 - **Node.js** in a version that Angular 21 supports (20.19 or newer, 22.12 or newer, or 24) and the npm that comes with it.
